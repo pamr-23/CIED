@@ -254,41 +254,48 @@
       }
     }
 
+    /* ====== IMPRESIÓN: SOLO EL RESUMEN, PÁGINA 1 ====== */
     @media print {
       @page { margin: 14mm; size: auto; }
-      body, html {
+      html, body {
         background: #ffffff !important;
         color: #000000 !important;
         font-family: Arial, Helvetica, sans-serif !important;
-      }
-      body * { visibility: hidden !important; }
-      #resumen-contenido, #resumen-contenido * {
-        visibility: visible !important;
-        color: #000000 !important;
-        background: #ffffff !important;
-        border-color: #000000 !important;
-        box-shadow: none !important;
-        filter: grayscale(100%) contrast(120%) !important;
-      }
-      #modalResumen {
-        position: static !important;
-        display: block !important;
-        background: #ffffff !important;
-        padding: 0 !important;
         margin: 0 !important;
+        padding: 0 !important;
+      }
+      body > * { display: none !important; }
+      #modalResumen {
+        display: block !important;
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
       }
       #modalResumen > div {
         max-width: 100% !important;
         max-height: none !important;
         box-shadow: none !important;
         border: none !important;
+        overflow: visible !important;
       }
       #modalResumen .no-print { display: none !important; }
       #resumen-contenido {
+        display: block !important;
+        visibility: visible !important;
         position: static !important;
         width: 100% !important;
         padding: 0 !important;
         overflow: visible !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        filter: grayscale(100%) contrast(120%) !important;
+      }
+      #resumen-contenido * {
+        visibility: visible !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        border-color: #000000 !important;
+        box-shadow: none !important;
       }
     }
   </style>
@@ -405,13 +412,13 @@
 
               <div data-field-wrap>
                 <label for="del" class="block text-xs font-bold text-cied-ink mb-1.5">Del (Fecha Inicio) *</label>
-                <input type="date" id="del" required class="field-input" />
+                <input type="date" id="del" required class="field-input" onchange="this.dataset.userEdited='1'; calcularCapacidadCiclo(); sincronizarUI();" />
                 <p class="field-error-msg" data-error-for="del">Indica la fecha de inicio.</p>
               </div>
 
               <div data-field-wrap>
                 <label for="al" class="block text-xs font-bold text-cied-ink mb-1.5">Al (Fecha Fin) *</label>
-                <input type="date" id="al" required class="field-input" />
+                <input type="date" id="al" required class="field-input" onchange="this.dataset.userEdited='1'; calcularCapacidadCiclo(); sincronizarUI();" />
                 <p class="field-error-msg" data-error-for="al">Indica la fecha de fin.</p>
               </div>
 
@@ -667,12 +674,15 @@
 
     function actualizarFechasCiclo() {
       const ciclo = document.getElementById('ciclo').value;
-      const inicio = (catParametros.Inicio || [])[parseInt(ciclo, 10) - 1];
-      const fin = (catParametros.Fin || [])[parseInt(ciclo, 10) - 1];
+      const idx = parseInt(ciclo, 10) - 1;
+      const inicio = (catParametros.Inicio || [])[idx];
+      const fin = (catParametros.Fin || [])[idx];
       const delInput = document.getElementById('del');
       const alInput = document.getElementById('al');
-      if(inicio && !delInput.value) delInput.value = inicio.split('T')[0];
-      if(fin && !alInput.value) alInput.value = fin.split('T')[0];
+
+      if(!delInput.dataset.userEdited && inicio) delInput.value = inicio.split('T')[0];
+      if(!alInput.dataset.userEdited && fin) alInput.value = fin.split('T')[0];
+
       calcularCapacidadCiclo();
       sincronizarUI();
     }
@@ -681,6 +691,14 @@
       const inicio = document.getElementById('del').value;
       const fin = document.getElementById('al').value;
       if(!inicio || !fin) {
+        aplicarEstilosCapacidad(0, 0, 0, 0);
+        return;
+      }
+
+      if(new Date(inicio) > new Date(fin)) {
+        document.getElementById('dias_habiles').value = 0;
+        document.getElementById('capacidad_ciclo').value = '0.0 h';
+        document.getElementById('horas_plan').value = '0.0 h';
         aplicarEstilosCapacidad(0, 0, 0, 0);
         return;
       }
@@ -1213,21 +1231,4 @@
       });
 
       form.addEventListener('blur', (ev) => {
-        if (ev.target && ev.target.matches('input[required], select[required], textarea[required], input[type="number"]')) {
-          validarCampo(ev.target);
-        }
-      }, true);
-
-      form.addEventListener('reset', () => {
-        setTimeout(() => {
-          form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
-          form.querySelectorAll('.field-error-msg.visible').forEach(el => el.classList.remove('visible'));
-          sincronizarUI();
-        });
-      });
-    });
-
-    window.onload = cargarCatalogos;
-  </script>
-</body>
-</html>
+        if (ev.target && ev.target.matches('input[required], select[required], text
