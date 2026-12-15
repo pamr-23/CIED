@@ -405,13 +405,13 @@
 
               <div data-field-wrap>
                 <label for="del" class="block text-xs font-bold text-cied-ink mb-1.5">Del (Fecha Inicio) *</label>
-                <input type="date" id="del" required readonly class="field-input" />
+                <input type="date" id="del" required class="field-input" />
                 <p class="field-error-msg" data-error-for="del">La fecha de inicio se asigna con el ciclo.</p>
               </div>
 
               <div data-field-wrap>
                 <label for="al" class="block text-xs font-bold text-cied-ink mb-1.5">Al (Fecha Fin) *</label>
-                <input type="date" id="al" required readonly class="field-input" />
+                <input type="date" id="al" required class="field-input" />
                 <p class="field-error-msg" data-error-for="al">La fecha de fin se asigna con el ciclo.</p>
               </div>
 
@@ -436,9 +436,7 @@
                 <label for="rol" class="block text-xs font-bold text-cied-ink mb-1.5">Mi Rol en el Ciclo *</label>
                 <select id="rol" required class="field-input bg-white">
                   <option>Equipo de Desarrollo Técnico</option>
-                  <option>Coordinador</option>
-                  <option>Líder de Producto</option>
-                  <option>Gestor de Proyectos</option>
+                  <option>Líder de Area y Coordinador</option>            
                 </select>
                 <p class="field-error-msg" data-error-for="rol">Selecciona tu rol en el ciclo.</p>
               </div>
@@ -668,14 +666,19 @@
     }
 
     function actualizarFechasCiclo() {
-      const ciclo = document.getElementById('ciclo').value;
-      const inicio = (catParametros.Inicio || [])[parseInt(ciclo, 10) - 1];
-      const fin = (catParametros.Fin || [])[parseInt(ciclo, 10) - 1];
-      if(inicio) document.getElementById('del').value = inicio.split('T')[0];
-      if(fin) document.getElementById('al').value = fin.split('T')[0];
-      calcularCapacidadCiclo();
-      sincronizarUI();
-    }
+  const ciclo = document.getElementById('ciclo').value;
+  const inicio = (catParametros.Inicio || [])[parseInt(ciclo, 10) - 1];
+  const fin = (catParametros.Fin || [])[parseInt(ciclo, 10) - 1];
+  const delInput = document.getElementById('del');
+  const alInput = document.getElementById('al');
+
+  // Solo asigna las fechas si están vacías, para permitir edición manual
+  if(inicio && !delInput.value) delInput.value = inicio.split('T')[0];
+  if(fin && !alInput.value) alInput.value = fin.split('T')[0];
+
+  calcularCapacidadCiclo();
+  sincronizarUI();
+}
 
     function calcularCapacidadCiclo() {
       const inicio = document.getElementById('del').value;
