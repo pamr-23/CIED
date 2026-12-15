@@ -406,13 +406,13 @@
               <div data-field-wrap>
                 <label for="del" class="block text-xs font-bold text-cied-ink mb-1.5">Del (Fecha Inicio) *</label>
                 <input type="date" id="del" required class="field-input" />
-                <p class="field-error-msg" data-error-for="del">La fecha de inicio se asigna con el ciclo.</p>
+                <p class="field-error-msg" data-error-for="del">Indica la fecha de inicio.</p>
               </div>
 
               <div data-field-wrap>
                 <label for="al" class="block text-xs font-bold text-cied-ink mb-1.5">Al (Fecha Fin) *</label>
                 <input type="date" id="al" required class="field-input" />
-                <p class="field-error-msg" data-error-for="al">La fecha de fin se asigna con el ciclo.</p>
+                <p class="field-error-msg" data-error-for="al">Indica la fecha de fin.</p>
               </div>
 
               <div data-field-wrap>
@@ -436,7 +436,7 @@
                 <label for="rol" class="block text-xs font-bold text-cied-ink mb-1.5">Mi Rol en el Ciclo *</label>
                 <select id="rol" required class="field-input bg-white">
                   <option>Equipo de Desarrollo Técnico</option>
-                  <option>Líder de Area y Coordinador</option>            
+                  <option>Líder de Área / Coordinador</option>
                 </select>
                 <p class="field-error-msg" data-error-for="rol">Selecciona tu rol en el ciclo.</p>
               </div>
@@ -666,19 +666,16 @@
     }
 
     function actualizarFechasCiclo() {
-  const ciclo = document.getElementById('ciclo').value;
-  const inicio = (catParametros.Inicio || [])[parseInt(ciclo, 10) - 1];
-  const fin = (catParametros.Fin || [])[parseInt(ciclo, 10) - 1];
-  const delInput = document.getElementById('del');
-  const alInput = document.getElementById('al');
-
-  // Solo asigna las fechas si están vacías, para permitir edición manual
-  if(inicio && !delInput.value) delInput.value = inicio.split('T')[0];
-  if(fin && !alInput.value) alInput.value = fin.split('T')[0];
-
-  calcularCapacidadCiclo();
-  sincronizarUI();
-}
+      const ciclo = document.getElementById('ciclo').value;
+      const inicio = (catParametros.Inicio || [])[parseInt(ciclo, 10) - 1];
+      const fin = (catParametros.Fin || [])[parseInt(ciclo, 10) - 1];
+      const delInput = document.getElementById('del');
+      const alInput = document.getElementById('al');
+      if(inicio && !delInput.value) delInput.value = inicio.split('T')[0];
+      if(fin && !alInput.value) alInput.value = fin.split('T')[0];
+      calcularCapacidadCiclo();
+      sincronizarUI();
+    }
 
     function calcularCapacidadCiclo() {
       const inicio = document.getElementById('del').value;
@@ -1000,20 +997,48 @@
         capacidad_total: document.getElementById('capacidad_ciclo').value
       };
 
-      let html = `<div style="border-bottom:2px solid #14879a;padding-bottom:10px;margin-bottom:15px"><h1 style="color:#14879a;font-size:18px;margin:0;font-weight:bold">CIED Ingeniería S.A.S.</h1><p style="font-size:12px;color:#666;margin:4px 0 0 0">Ficha Guía de Actividades · Formato CC-F01</p></div>
-      <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:12px">
-        <tr><td style="padding:4px 0"><strong>Profesional:</strong></td><td>${datosPlaneacion.nombre}</td></tr>
-        <tr><td><strong>Ciclo:</strong></td><td>${datosPlaneacion.ciclo}</td></tr>
-        <tr><td><strong>Especialidad:</strong></td><td>${datosPlaneacion.especialidad} (${datosPlaneacion.rol})</td></tr>
-        <tr><td><strong>Fechas:</strong></td><td>Del ${datosPlaneacion.fecha_inicio} al ${datosPlaneacion.fecha_fin}</td></tr>
-        <tr><td><strong>Capacidad:</strong></td><td>${datosPlaneacion.dias_habiles} días hábiles. <strong>Total: ${datosPlaneacion.capacidad_total}</strong></td></tr>
-      </table>
-      <h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px">Actividades y Entregables</h2>`;
+      const horasPorDia = 8.4;
+      let totalPuntos = 0;
+      let totalHorasPlan = 0;
+      proyectos.forEach(p => {
+        p.entregables.forEach(e => {
+          totalPuntos += e.puntos;
+          totalHorasPlan += e.puntos * horasPorDia;
+        });
+      });
+
+      const capacidad = parseFloat(datosPlaneacion.capacidad_total.replace(' h', '')) || 0;
+      const pctOcupacion = capacidad > 0 ? Math.round((totalHorasPlan / capacidad) * 100) : 0;
+
+      let html = `
+        <div style="border-bottom:2px solid #14879a;padding-bottom:10px;margin-bottom:15px">
+          <h1 style="color:#14879a;font-size:18px;margin:0;font-weight:bold">CIED Ingeniería S.A.S.</h1>
+          <p style="font-size:12px;color:#666;margin:4px 0 0 0">Ficha Guía de Actividades · Formato CC-F01</p>
+        </div>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:12px">
+          <tr><td style="padding:4px 0;width:180px"><strong>Profesional:</strong></td><td>${datosPlaneacion.nombre}</td></tr>
+          <tr><td><strong>Ciclo:</strong></td><td>${datosPlaneacion.ciclo}</td></tr>
+          <tr><td><strong>Especialidad:</strong></td><td>${datosPlaneacion.especialidad}</td></tr>
+          <tr><td><strong>Rol:</strong></td><td>${datosPlaneacion.rol}</td></tr>
+          <tr><td><strong>Fecha de planificación:</strong></td><td>${datosPlaneacion.fecha_plan}</td></tr>
+          <tr><td><strong>Fechas del ciclo:</strong></td><td>Del ${datosPlaneacion.fecha_inicio} al ${datosPlaneacion.fecha_fin}</td></tr>
+          <tr><td><strong>Capacidad:</strong></td><td>${datosPlaneacion.dias_habiles} días hábiles. <strong>Total: ${datosPlaneacion.capacidad_total}</strong></td></tr>
+          <tr><td><strong>Horas planificadas:</strong></td><td>${totalHorasPlan.toFixed(1)} h (${totalPuntos} pts)</td></tr>
+          <tr><td><strong>% de ocupación:</strong></td><td>${pctOcupacion} %</td></tr>
+        </table>
+        <h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px">Actividades y Entregables</h2>
+      `;
 
       proyectos.forEach(p => {
-        html += `<div style="margin-bottom:15px;border-left:3px solid #f29f05;padding-left:10px"><p style="margin:0;font-size:13px"><strong>${p.contrato}</strong></p><p style="margin:2px 0;font-size:12px">Producto: ${p.producto} | Componente: ${p.componente}</p><ul style="margin-top:5px;padding-left:20px;font-size:12px">`;
+        html += `<div style="margin-bottom:15px;border-left:3px solid #f29f05;padding-left:10px">
+          <p style="margin:0;font-size:13px"><strong>${p.contrato}</strong></p>
+          <p style="margin:2px 0;font-size:12px">Producto: ${p.producto} | Componente: ${p.componente}</p>
+          <ul style="margin-top:5px;padding-left:20px;font-size:12px">`;
         p.entregables.forEach(e => {
-          html += `<li style="margin-bottom:5px"><strong>${e.nombre}</strong> (${e.puntos} pts)<br><span style="color:#444">👤 Usa: ${e.sirve} | ✔️ Criterio: ${e.criterio} | 📅 Fecha: ${e.fecha}</span></li>`;
+          html += `<li style="margin-bottom:5px">
+            <strong>${e.nombre}</strong> (${e.puntos} pts = ${(e.puntos * 8.4).toFixed(1)} h)<br>
+            <span style="color:#444">👤 Usa: ${e.sirve} | ✔️ Criterio: ${e.criterio} | 📅 Fecha: ${e.fecha}</span>
+          </li>`;
         });
         html += `</ul></div>`;
       });
