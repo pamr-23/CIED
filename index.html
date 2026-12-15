@@ -1045,12 +1045,14 @@
        SEMÁFORO DE CAPACIDAD Y PANEL DE RESUMEN STICKY EN TIEMPO REAL)
        ===================================================================== -->
   <script>
+     <script>
     function animarRemocion(el, despues) {
       if (!el) return;
       el.classList.add('anim-removing');
       setTimeout(() => {
         el.remove();
         if (typeof despues === 'function') despues();
+        if (typeof sincronizarUI === 'function') sincronizarUI();
       }, 200);
     }
 
@@ -1250,19 +1252,26 @@
       }
     }
 
+    let sincronizando = false;
     function sincronizarUI() {
-      const form = document.getElementById('form-planeacion');
-      let pct = 0;
-      if (form) {
-        const f = [...form.querySelectorAll('[required]')];
-        pct = f.length ? Math.round(f.filter(e => e.value).length / f.length * 100) : 0;
-        const agua = document.getElementById('agua');
-        const pctEl = document.getElementById('pct');
-        if (agua) agua.style.width = pct + '%';
-        if (pctEl) pctEl.textContent = pct + ' %';
+      if (sincronizando) return;
+      sincronizando = true;
+      try {
+        const form = document.getElementById('form-planeacion');
+        let pct = 0;
+        if (form) {
+          const f = [...form.querySelectorAll('[required]')];
+          pct = f.length ? Math.round(f.filter(e => e.value).length / f.length * 100) : 0;
+          const agua = document.getElementById('agua');
+          const pctEl = document.getElementById('pct');
+          if (agua) agua.style.width = pct + '%';
+          if (pctEl) pctEl.textContent = pct + ' %';
+        }
+        actualizarResumenSticky();
+        actualizarStepper(pct);
+      } finally {
+        sincronizando = false;
       }
-      actualizarResumenSticky();
-      actualizarStepper(pct);
     }
 
     (() => {
@@ -1292,7 +1301,6 @@
         });
       });
 
-      new MutationObserver(sincronizarUI).observe(form, { childList: true, subtree: true });
       sincronizarUI();
     })();
   </script>
