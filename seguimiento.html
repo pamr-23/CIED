@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seguimiento y Cierre de Ciclo - CIED Ingeniería S.A.S.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Figtree', 'sans-serif'] },
+          colors: {
+            cied: {
+              teal: '#14879a',
+              tealDark: '#0d5e6b',
+              tealDeep: '#093c46',
+              orange: '#f29f05',
+              orangeLight: '#ffb52e',
+              ink: '#1e2f37',
+              muted: '#5c6e77',
+              surface: '#f4f8f9',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --cied-teal: #14879a;
+      --cied-teal-dark: #0d5e6b;
+      --cied-teal-deep: #093c46;
+      --cied-orange: #f29f05;
+      --cied-orange-light: #ffb52e;
+      --cied-ink: #1e2f37;
+      --cied-surface: #f4f8f9;
+      --cied-border: #dce7ea;
+    }
+
+    html body {
+      font-family: 'Figtree', sans-serif;
+      color: var(--cied-ink);
+      background-color: #eef5f6;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(20, 135, 154, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(242, 159, 5, 0.07) 0%, transparent 40%),
+        linear-gradient(rgba(9, 60, 70, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(9, 60, 70, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+    }
+
+    .saas-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--cied-border);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px -10px rgba(9, 60, 70, 0.08), 0 2px 6px -1px rgba(9, 60, 70, 0.04);
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .saas-card:hover {
+      box-shadow: 0 16px 36px -12px rgba(9, 60, 70, 0.12), 0 4px 10px -2px rgba(9, 60, 70, 0.05);
+    }
+
+    .step-item {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      transition: background-color 0.2s ease;
+    }
+
+    .step-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 27px;
+      top: 42px;
+      bottom: -8px;
+      width: 2px;
+      background: #dbe6e9;
+      transition: background-color 0.25s ease;
+    }
+
+    .step-item.is-completed:not(:last-child)::after { background: var(--cied-teal); }
+
+    .step-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      border: 2px solid #cbd8dc;
+      background: #fff;
+      color: #64748b;
+      transition: all 0.25s ease;
+      z-index: 1;
+    }
+
+    .step-item.is-active { background: rgba(20, 135, 154, 0.07); }
+
+    .step-item.is-active .step-badge {
+      background: var(--cied-teal);
+      border-color: var(--cied-teal);
+      color: #fff;
+      box-shadow: 0 0 0 4px rgba(20, 135, 154, 0.18);
+    }
+
+    .step-item.is-completed .step-badge {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #fff;
+    }
+
+    .field-input {
+      width: 100%;
+      border: 1.5px solid #cfdce0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.875rem;
+      background-color: #fbfdfd;
+      color: var(--cied-ink);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .field-input:hover:not(:disabled):not([readonly]) {
+      border-color: #9cb6be;
+      background-color: #fff;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--cied-teal);
+      background-color: #fff;
+      box-shadow: 0 0 0 4px rgba(20, 135, 154, 0.14);
+    }
+
+    .field-input[readonly] {
+      background-color: #eaf4f6;
+      border-color: #cde2e6;
+      color: var(--cied-teal-dark);
+      font-weight: 600;
+      cursor: default;
+    }
+
+    .field-input.is-invalid {
+      border-color: #e11d48 !important;
+      background-color: #fff5f7 !important;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12) !important;
+    }
+
+    .field-error-msg {
+      display: none;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #e11d48;
+    }
+
+    .field-error-msg.visible {
+      display: block;
+      animation: fadeSlideIn 0.18s ease-out;
+    }
+
+    @keyframes itemEnter {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-enter { animation: itemEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    .anim-removing {
+      opacity: 0 !important;
+      transform: translateY(-6px) scale(0.98) !important;
+      transition: opacity 0.2s ease, transform 0.2s ease !important;
+      pointer-events: none;
+    }
+
+    #tanque {
+      height: 36px;
+      background: #e2ecef;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid #cddce0;
+    }
+
+    #tanque i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #059669);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+    }
+
+    #tanque.occ-warn i { background: linear-gradient(90deg, #f59e0b, #f29f05); }
+    #tanque.occ-low i { background: linear-gradient(90deg, #14879a, #0d5e6b); }
+
+    #tanque b {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1e2f37;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    #tanque.occ-good-dark b {
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    #avance {
+      background: #ffffff;
+      border-bottom: 1px solid var(--cied-border);
+    }
+
+    #tubo {
+      flex: 1;
+      height: 10px;
+      background: #e4eff1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #agua {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cied-teal), var(--cied-orange));
+      transition: width 0.45s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media print {
+      @page { margin: 14mm; size: auto; }
+      body, html {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+      }
+      body * { visibility: hidden !important; }
+      #print-resumen, #print-resumen * {
+        visibility: visible !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        border-color: #000000 !important;
+        box-shadow: none !important;
+        filter: grayscale(100%) contrast(120%) !important;
+      }
+      #print-resumen {
+        display: block !important;
+        position: static !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+      #print-resumen table {
+        page-break-inside: avoid;
+      }
+      #print-resumen .resumen-proyecto,
+      #print-resumen .resumen-entregable {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col pb-14">
+
+  <header class="relative overflow-hidden text-white" style="background: linear-gradient(125deg, #093c46 0%, #14879a 62%, #199cb1 100%);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+        <div class="bg-white rounded-2xl p-2.5 shadow-md inline-flex items-center justify-center w-fit shrink-0">
+          <img src="LOGO.jpg" alt="CIED Ingeniería S.A.S." class="h-12 sm:h-14 w-auto object-contain" />
+        </div>
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-2" style="background: rgba(242, 159, 5, 0.2); color: #ffd275; border: 1px solid rgba(242, 159, 5, 0.4);">
+            <span>Cierre de Sprint</span>
+            <span>•</span>
+            <span>Formato CC-F01</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            Seguimiento y Cierre de Ciclo
+          </h1>
+          <p class="text-sm text-cyan-100/90 mt-1">
+            Fase de ejecución y trazabilidad — CIED Ingeniería S.A.S. Los campos con <span class="font-bold text-amber-300">*</span> son obligatorios.
+          </p>
+        </div>
+      </div>
+
+      <div class="hidden lg:flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-xs">
+        <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
+        <div>
+          <div class="font-semibold text-white">Sincronización Activa</div>
+          <div class="text-cyan-100/80">Conectado a Google Sheets</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="avance" class="sticky top-0 z-30 backdrop-blur-md bg-white/95 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-4 text-xs sm:text-sm font-bold text-cied-ink">
+      <span class="whitespace-nowrap text-cied-tealDark">Tu avance</span>
+      <div id="tubo"><div id="agua"></div></div>
+      <span id="pct" class="whitespace-nowrap tabular-nums text-cied-ink">0 %</span>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <div class="lg:col-span-8">
+        <form id="form-seguimiento" onsubmit="abrirResumen(event)" class="space-y-7" novalidate>
+
+          <nav aria-label="Progreso del formulario" class="saas-card p-4 sm:p-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
+              <a href="#sec-identificacion" id="stepper-1" class="step-item is-active">
+                <span class="step-badge">1</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-cied-tealDark">Paso 1</div>
+                  <div class="text-sm font-bold text-cied-ink">Identificación</div>
+                  <div id="stepper-1-status" class="text-[11px] text-cied-muted">En curso</div>
+                </div>
+              </a>
+
+              <a href="#sec-tareas" id="stepper-2" class="step-item">
+                <span class="step-badge">2</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-cied-muted">Paso 2</div>
+                  <div class="text-sm font-bold text-cied-ink">Tareas del Ciclo</div>
+                  <div id="stepper-2-status" class="text-[11px] text-cied-muted">Pendiente</div>
+                </div>
+              </a>
+
+              <a href="#sec-novedades" id="stepper-3" class="step-item">
+                <span class="step-badge">3</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-cied-muted">Paso 3</div>
+                  <div class="text-sm font-bold text-cied-ink">Novedades</div>
+                  <div id="stepper-3-status" class="text-[11px] text-cied-muted">Opcional</div>
+                </div>
+              </a>
+
+              <a href="#sec-retro" id="stepper-4" class="step-item">
+                <span class="step-badge">4</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-cied-muted">Paso 4</div>
+                  <div class="text-sm font-bold text-cied-ink">Retroalimentación</div>
+                  <div id="stepper-4-status" class="text-[11px] text-cied-muted">Pendiente</div>
+                </div>
+              </a>
+            </div>
+          </nav>
+
+          <section id="sec-identificacion" class="card-elevated saas-card p-6 sm:p-7 space-y-5 border-t-4 border-t-cied-teal">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-cied-teal text-white text-sm font-extrabold flex items-center justify-center shadow-sm">1</span>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">Identificación y Ciclo a Evaluar</h2>
+                  <p class="text-xs text-cied-muted">Selecciona tu nombre y el ciclo planeado para consultar tus entregables</p>
+                </div>
+              </div>
+              <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-cied-tealDark border border-cyan-200/70">
+                Identificación
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="lg:col-span-2" data-field-wrap>
+                <label for="nombre" class="block text-xs font-bold text-cied-ink mb-1.5">Profesional *</label>
+                <select id="nombre" required class="field-input bg-white" onchange="onCambiarProfesional(this)">
+                  <option value="">Cargando nombres...</option>
+                </select>
+                <p class="field-error-msg">Selecciona tu nombre completo.</p>
+              </div>
+
+              <div data-field-wrap>
+                <label for="ciclo" class="block text-xs font-bold text-cied-ink mb-1.5">Ciclo a evaluar *</label>
+                <select id="ciclo" required class="field-input bg-white" onchange="cargarTareas()">
+                  <option value="">Primero selecciona tu nombre...</option>
+                </select>
+                <p class="field-error-msg">Selecciona el ciclo que deseas evaluar.</p>
+              </div>
+
+              <div>
+                <label for="area" class="block text-xs font-bold text-cied-ink mb-1.5">Área / Especialidad</label>
+                <input type="text" id="area" readonly placeholder="Se asigna automáticamente" class="field-input" />
+              </div>
+
+              <div>
+                <label for="fecha_reporte" class="block text-xs font-bold text-cied-ink mb-1.5">Fecha de Seguimiento</label>
+                <input type="date" id="fecha_reporte" class="field-input" />
+              </div>
+
+              <div>
+                <label for="rango_ciclo" class="block text-xs font-bold text-cied-ink mb-1.5">Rango del Ciclo</label>
+                <input type="text" id="rango_ciclo" readonly placeholder="—" class="field-input text-center" />
+              </div>
+            </div>
+          </section>
+
+          <section id="sec-tareas" class="card-elevated saas-card p-6 sm:p-7 space-y-5 border-t-4 border-t-cied-orange">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-cied-orange text-cied-ink text-sm font-extrabold flex items-center justify-center shadow-sm">2</span>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">Estado y Cierre de tus Tareas</h2>
+                  <p class="text-xs text-cied-muted">Entregables registrados en Planeación para el ciclo seleccionado</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="badge-total-tareas" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                  0 tareas
+                </span>
+                <button type="button" onclick="cargarTareas()" title="Recargar tareas desde Google Sheets" class="inline-flex items-center gap-1 text-xs font-bold text-cied-tealDark bg-cyan-50 hover:bg-cyan-100 px-3 py-1.5 rounded-xl border border-cyan-200 transition cursor-pointer">
+                  ↻ Recargar
+                </button>
+              </div>
+            </div>
+
+            <div id="tareas-asignadas" class="space-y-5">
+              <div class="bg-cied-surface border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-cied-muted">
+                Selecciona tu nombre y el ciclo para consultar las tareas que registraste en Planeación.
+              </div>
+            </div>
+          </section>
+
+          <div id="sec-novedades" class="space-y-7">
+            <section class="card-elevated saas-card p-6 sm:p-7 space-y-5 border-t-4 border-t-rose-500">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div class="flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-rose-600 text-white text-sm font-extrabold flex items-center justify-center shadow-sm">3</span>
+                  <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">Registro de Imprevistos</h2>
+                    <p class="text-xs text-cied-muted">Actividades o urgencias no planificadas que consumieron tiempo del ciclo</p>
+                  </div>
+                </div>
+                <button type="button" onclick="addImprevisto()" class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 px-3.5 py-2 rounded-xl border border-rose-200 transition cursor-pointer">
+                  + Añadir Imprevisto
+                </button>
+              </div>
+
+              <div id="imprevistos-container" class="space-y-3">
+                <div id="imprevistos-empty" class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4 text-center text-xs text-cied-muted">
+                  Sin imprevistos registrados. Usa «+ Añadir Imprevisto» solo si atendiste trabajos fuera de la planeación.
+                </div>
+              </div>
+            </section>
+
+            <section class="card-elevated saas-card p-6 sm:p-7 space-y-5 border-t-4 border-t-amber-500">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                <div class="flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-amber-500 text-cied-ink text-sm font-extrabold flex items-center justify-center shadow-sm">4</span>
+                  <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">Ausencias del Ciclo</h2>
+                    <p class="text-xs text-cied-muted">Vacaciones, incapacidades, permisos o licencias durante el sprint</p>
+                  </div>
+                </div>
+                <button type="button" onclick="addAusencia()" class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 px-3.5 py-2 rounded-xl border border-amber-300 transition cursor-pointer">
+                  + Añadir Ausencia
+                </button>
+              </div>
+
+              <div id="ausencias-container" class="space-y-3">
+                <div id="ausencias-empty" class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4 text-center text-xs text-cied-muted">
+                  Sin ausencias registradas en este ciclo.
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section id="sec-retro" class="card-elevated saas-card p-6 sm:p-7 space-y-5 border-t-4 border-t-cied-tealDeep">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-cied-tealDeep text-white text-sm font-extrabold flex items-center justify-center shadow-sm">5</span>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">Retroalimentación y Aprendizajes</h2>
+                  <p class="text-xs text-cied-muted">Balance personal del ciclo para mejora continua del equipo</p>
+                </div>
+              </div>
+              <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-cied-ink border border-slate-200">
+                Cierre
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="funciono" class="block text-xs font-bold text-cied-ink mb-1.5">Lo que funcionó y debo repetir</label>
+                <textarea id="funciono" rows="3" placeholder="Buenas prácticas, coordinaciones efectivas o herramientas útiles..." class="field-input"></textarea>
+              </div>
+              <div>
+                <label for="cambiare" class="block text-xs font-bold text-cied-ink mb-1.5">Lo que cambiaré en el próximo ciclo</label>
+                <textarea id="cambiare" rows="3" placeholder="Ajustes en estimación, insumos previos o bloqueos a evitar..." class="field-input"></textarea>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-semibold text-cied-muted mb-1.5">
+                <span>Avance promedio reportado en el ciclo</span>
+                <span id="leyenda-avance">Sin tareas cargadas</span>
+              </div>
+              <div id="tanque"><i></i><b>Avance del ciclo: 0 %</b></div>
+            </div>
+          </section>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
+            <p class="text-xs text-cied-muted">
+              Al guardar se registrará el cierre en <code class="font-semibold text-cied-tealDark">Seguimiento</code> y se actualizará cada tarea en <code class="font-semibold text-cied-tealDark">Planeacion</code>.
+            </p>
+            <button type="submit" id="btn-revisar" class="w-full sm:w-auto px-8 py-4 bg-cied-orange hover:bg-cied-orangeLight text-cied-ink font-extrabold text-sm sm:text-base rounded-2xl shadow-lg shadow-amber-500/20 hover:shadow-xl hover:-translate-y-0.5 transition-all cursor-pointer">
+              Revisar y Guardar Seguimiento
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <aside class="lg:col-span-4 lg:sticky lg:top-16 space-y-5">
+        <div class="saas-card p-6 space-y-5 border-t-4 border-t-cied-teal">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-cied-teal">Vista en vivo</span>
+              <h3 class="text-lg font-extrabold text-cied-ink">Resumen de Seguimiento</h3>
+            </div>
+            <span id="live-badge-ciclo" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-cied-ink">
+              Ciclo —
+            </span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between py-1 border-b border-slate-100">
+              <span class="text-cied-muted font-medium">Profesional</span>
+              <span id="live-nombre" class="font-bold text-cied-ink text-right truncate max-w-[190px]">Sin seleccionar</span>
+            </div>
+            <div class="flex items-center justify-between py-1 border-b border-slate-100">
+              <span class="text-cied-muted font-medium">Área / Especialidad</span>
+              <span id="live-area" class="font-semibold text-cied-ink text-right truncate max-w-[190px]">—</span>
+            </div>
+            <div class="flex items-center justify-between py-1 border-b border-slate-100">
+              <span class="text-cied-muted font-medium">Fecha de reporte</span>
+              <span id="live-fecha" class="font-semibold text-cied-tealDark tabular-nums">—</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center bg-cied-surface p-3 rounded-xl border border-slate-200/70">
+            <div>
+              <div class="text-[10px] uppercase font-bold text-cied-muted">Terminadas</div>
+              <div id="live-terminadas" class="text-base font-extrabold text-cied-ink tabular-nums mt-0.5">0 / 0</div>
+            </div>
+            <div class="border-x border-slate-200/80 px-1">
+              <div class="text-[10px] uppercase font-bold text-cied-muted">Horas Reales</div>
+              <div id="live-horas-reales" class="text-base font-extrabold text-cied-tealDark tabular-nums mt-0.5">0.0 h</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase font-bold text-cied-muted">Avance Prom.</div>
+              <div id="live-avance-prom" class="text-base font-extrabold text-cied-ink tabular-nums mt-0.5">0 %</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <span class="text-cied-ink">Cumplimiento del ciclo</span>
+              <span id="live-pct-text" class="tabular-nums text-emerald-700">0 %</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="live-occ-bar" class="h-full w-0 rounded-full bg-emerald-500 transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-cied-ink">Detalle por Tarea</span>
+              <span id="live-counts" class="text-[11px] font-semibold text-cied-muted">0 imp · 0 aus</span>
+            </div>
+            <div id="live-tareas-list" class="max-h-60 overflow-y-auto space-y-2 pr-1 text-xs">
+              <div class="text-cied-muted bg-slate-50 border border-dashed border-slate-200 rounded-xl p-3 text-center">
+                Aún no hay tareas cargadas para el ciclo.
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <div id="modalResumen" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden">
+      <div class="no-print p-6 border-b border-slate-200 bg-gradient-to-r from-cied-tealDeep to-cied-teal text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-extrabold">Resumen de Seguimiento y Cierre</h3>
+          <p class="text-xs text-cyan-100 mt-0.5">Verifica tus resultados antes de imprimir o guardar en Google Sheets.</p>
+        </div>
+        <button type="button" onclick="cerrarResumen()" aria-label="Cerrar modal" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div id="resumen-contenido" class="p-6 space-y-4 text-sm overflow-y-auto flex-1"></div>
+
+      <div class="no-print p-5 border-t border-slate-200 flex flex-wrap justify-end gap-3 bg-slate-50">
+        <button type="button" onclick="cerrarResumen()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl transition cursor-pointer">
+          Corregir
+        </button>
+        <button type="button" onclick="imprimirResumen()" class="px-6 py-2.5 bg-cied-orange hover:bg-cied-orangeLight text-cied-ink font-extrabold rounded-xl shadow-md transition cursor-pointer">
+          Imprimir / Guardar PDF
+        </button>
+        <button type="button" id="btn-enviar-excel" onclick="confirmarEnvio()" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-cied-tealDeep hover:bg-cied-tealDark text-white font-bold rounded-xl shadow-md transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+          <svg id="spinner-envio" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span id="texto-enviar-excel">Guardar en Excel</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-resumen" class="hidden"></div>
+
+  <script>
+    const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzT_4Vsxy-NlCGjc3_5FJpNf7ZCYamzrgZ1QPzneeHNCQD5Uj1_Olzd5uadCPQDx3Bh4g/exec';
+    let catContratos = {};
+    let catProfesionales = [];
+    let catParametros = {};
+    let tareasCargadas = [];
+    let datosSeguimiento = {};
+
+    function hoyIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    async function cargarCatalogos() {
+      try {
+        const fechaInp = document.getElementById('fecha_reporte');
+        if (fechaInp && !fechaInp.value) fechaInp.value = hoyIso();
+
+        const res = await fetch(WEBHOOK_URL);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Error desconocido');
+
+        catContratos = data.contratos || {};
+        catProfesionales = data.profesionales || [];
+        catParametros = data.parametros || {};
+
+        const selProf = document.getElementById('nombre');
+        selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
+        catProfesionales.forEach(p => {
+          selProf.innerHTML += `<option value="${escaparHtml(p.nombre)}" data-area="${escaparHtml(p.area || '')}">${escaparHtml(p.nombre)}</option>`;
+        });
+
+        sincronizarUI();
+      } catch (e) {
+        console.error(e);
+        alert('Error cargando catálogos: ' + e.message);
+      }
+    }
+
+    function onCambiarProfesional(sel) {
+      const area = sel.options[sel.selectedIndex]?.getAttribute('data-area') || '';
+      document.getElementById('area').value = area;
+      document.getElementById('rango_ciclo').value = '';
+      cargarCiclos();
+    }
+
+    async function cargarCiclos() {
+      const nombre = document.getElementById('nombre').value;
+      const selCiclo = document.getElementById('ciclo');
+      const container = document.getElementById('tareas-asignadas');
+
+      tareasCargadas = [];
+      selCiclo.innerHTML = '<option value="">Cargando ciclos...</option>';
+      container.innerHTML = `<div class="bg-cied-surface border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-cied-muted">Selecciona un ciclo para consultar tus tareas planeadas.</div>`;
+      actualizarBadgeTareas(0);
+
+      if (!nombre) {
+        selCiclo.innerHTML = '<option value="">Primero selecciona tu nombre...</option>';
+        sincronizarUI();
+        return;
+      }
+
+      try {
+        const res = await fetch(WEBHOOK_URL + '?profesional=' + encodeURIComponent(nombre));
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Error consultando ciclos');
+
+        const ciclosUnicos = new Set();
+        (data.tareas || []).forEach(t => {
+          const c = String(t.ciclo ?? '').trim();
+          if (c) ciclosUnicos.add(c);
+        });
+
+        if (ciclosUnicos.size > 0) {
+          selCiclo.innerHTML = '<option value="">Selecciona el ciclo...</option>';
+          Array.from(ciclosUnicos)
+            .sort((a, b) => Number(a) - Number(b) || a.localeCompare(b))
+            .forEach(c => {
+              selCiclo.innerHTML += `<option value="${escaparHtml(c)}">Ciclo ${escaparHtml(c)}</option>`;
+            });
+        } else {
+          selCiclo.innerHTML = '<option value="">Sin ciclos planeados</option>';
+          container.innerHTML = `<div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 text-center text-sm text-amber-800 font-medium">No se encontraron tareas registradas en Planeación para ${escaparHtml(nombre)}.</div>`;
+        }
+      } catch (e) {
+        console.error(e);
+        selCiclo.innerHTML = '<option value="">Error al conectar</option>';
+      }
+      sincronizarUI();
+    }
+
+    function actualizarRangoCiclo() {
+      const ciclo = document.getElementById('ciclo').value;
+      const rangoEl = document.getElementById('rango_ciclo');
+      if (!ciclo || !rangoEl) {
+        if (rangoEl) rangoEl.value = '';
+        return;
+      }
+      const ciclosParam = catParametros.Ciclo || [];
+      let idx = ciclosParam.findIndex(c => String(c).trim() === String(ciclo).trim());
+      if (idx === -1) {
+        const num = parseInt(ciclo, 10);
+        if (!isNaN(num)) idx = num - 1;
+      }
+      const ini = (catParametros.Inicio || [])[idx];
+      const fin = (catParametros.Fin || [])[idx];
+      if (ini && fin) {
+        rangoEl.value = `${formatearFecha(ini)} → ${formatearFecha(fin)}`;
+      } else {
+        rangoEl.value = `Ciclo ${ciclo}`;
+      }
+    }
+
+    async function cargarTareas() {
+      const container = document.getElementById('tareas-asignadas');
+      const nombre = document.getElementById('nombre').value;
+      const ciclo = document.getElementById('ciclo').value;
+
+      actualizarRangoCiclo();
+
+      if (!nombre || !ciclo) {
+        tareasCargadas = [];
+        actualizarBadgeTareas(0);
+        container.innerHTML = `<div class="bg-cied-surface border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-cied-muted">Selecciona tu nombre y el ciclo para consultar las tareas que registraste en Planeación.</div>`;
+        sincronizarUI();
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="bg-cyan-50/60 border border-cyan-200 rounded-2xl p-6 text-center text-sm text-cied-tealDark font-semibold animate-pulse">
+          Consultando tareas del Ciclo ${escaparHtml(ciclo)} en Planeación...
+        </div>`;
+
+      try {
+        const url = `${WEBHOOK_URL}?profesional=${encodeURIComponent(nombre)}&ciclo=${encodeURIComponent(ciclo)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Error consultando tareas');
+
+        const filtradas = (data.tareas || []).filter(t => String(t.ciclo ?? '').trim() === String(ciclo).trim());
+        tareasCargadas = filtradas;
+
+        container.innerHTML = '';
+        actualizarBadgeTareas(filtradas.length);
+
+        if (filtradas.length === 0) {
+          container.innerHTML = `<div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 text-center text-sm text-amber-800 font-medium">No hay tareas registradas en el Ciclo ${escaparHtml(ciclo)}.</div>`;
+        } else {
+          filtradas.forEach((t, idx) => {
+            container.appendChild(crearTarjetaTarea(t, idx));
+          });
+        }
+      } catch (e) {
+        console.error(e);
+        tareasCargadas = [];
+        actualizarBadgeTareas(0);
+        container.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 text-center text-sm text-rose-700 font-semibold">Error al conectar con Google Sheets para cargar tareas.</div>`;
+      }
+
+      sincronizarUI();
+    }
+
+    function actualizarBadgeTareas(n) {
+      const badge = document.getElementById('badge-total-tareas');
+      if (badge) badge.textContent = `${n} ${n === 1 ? 'tarea' : 'tareas'}`;
+    }
+
+    function crearTarjetaTarea(t, idx) {
+      const div = document.createElement('div');
+      div.className = 'tarea-item anim-enter bg-amber-50/40 border border-amber-300/80 rounded-2xl p-4 sm:p-5 relative space-y-4 shadow-xs';
+      div.setAttribute('data-id', t.id || '');
+      div.setAttribute('data-entregable', t.entregable || '');
+      div.setAttribute('data-contrato', t.contrato || '');
+      div.setAttribute('data-producto', t.producto || '');
+      div.setAttribute('data-componente', t.componente || '');
+
+      const estadoActual = t.estado || 'Por hacer';
+      const pctActual = t.porcentaje !== undefined && t.porcentaje !== '' ? Number(t.porcentaje) : 0;
+      const horasPrevias = t.horasReales !== undefined && t.horasReales !== '' && Number(t.horasReales) > 0 ? t.horasReales : '';
+      const horasPlanTexto = t.horasPlan !== undefined && t.horasPlan !== '' ? `${Number(t.horasPlan).toFixed(1)} h` : '—';
+      const puntosTexto = t.puntos !== undefined && t.puntos !== '' ? `${t.puntos} pts` : '—';
+      const esHecha = estadoActual === 'Hecha' || pctActual === 100;
+
+      div.innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="bg-cied-orange text-cied-ink text-xs font-extrabold px-2.5 py-0.5 rounded-full">Tarea ${idx + 1}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-cied-tealDark border border-cyan-200">${escaparHtml(t.id || 'SIN-ID')}</span>
+              ${t.prioridad ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-cied-ink border border-slate-200">Prioridad: ${escaparHtml(t.prioridad)}</span>` : ''}
+            </div>
+            <p class="text-xs font-bold text-cied-tealDark pt-1">
+              ${escaparHtml(t.contrato)} <span class="text-slate-400">›</span> ${escaparHtml(t.producto)}${t.componente ? ` <span class="text-slate-400">›</span> ${escaparHtml(t.componente)}` : ''}
+            </p>
+            <h4 class="text-base font-extrabold text-cied-ink">${escaparHtml(t.entregable)}</h4>
+          </div>
+          <div class="text-right text-xs bg-white/80 border border-amber-200/80 rounded-xl px-3 py-2 shrink-0">
+            <div class="text-[10px] uppercase font-bold text-cied-muted">Planeado</div>
+            <div class="font-extrabold text-cied-ink tabular-nums">${horasPlanTexto} <span class="text-cied-muted font-medium">(${puntosTexto})</span></div>
+            <div class="text-[11px] text-cied-tealDark font-semibold mt-0.5">Meta: ${escaparHtml(formatearFecha(t.fechaMeta))}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 bg-white/80 border border-slate-200/80 rounded-xl p-3 text-xs">
+          <div><span class="font-bold text-cied-ink">¿Quién lo usa?:</span> <span class="text-cied-muted">${escaparHtml(t.quienUsa || '—')}</span></div>
+          <div><span class="font-bold text-cied-ink">Criterio de terminado:</span> <span class="text-cied-muted">${escaparHtml(t.criterio || '—')}</span></div>
+        </div>
+
+        <div class="bg-white border border-slate-200/90 rounded-xl p-4 space-y-4">
+          <h5 class="text-xs font-extrabold text-cied-tealDark uppercase tracking-wide border-b border-slate-100 pb-2">Registro de Ejecución</h5>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <div data-field-wrap>
+              <label class="block text-xs font-bold text-cied-ink mb-1">Estado *</label>
+              <select class="tar-estado field-input bg-white" required onchange="sincronizarEstado(this)">
+                <option value="Por hacer" ${estadoActual === 'Por hacer' ? 'selected' : ''}>Por hacer</option>
+                <option value="En curso" ${estadoActual === 'En curso' ? 'selected' : ''}>En curso</option>
+                <option value="Bloqueada" ${estadoActual === 'Bloqueada' ? 'selected' : ''}>Bloqueada</option>
+                <option value="Hecha" ${estadoActual === 'Hecha' ? 'selected' : ''}>Hecha</option>
+                <option value="Cancelada" ${estadoActual === 'Cancelada' ? 'selected' : ''}>Cancelada</option>
+              </select>
+              <p class="field-error-msg">Requerido.</p>
+            </div>
+
+            <div data-field-wrap>
+              <label class="block text-xs font-bold text-cied-ink mb-1">% Avance *</label>
+              <input type="number" class="tar-porcentaje field-input" min="0" max="100" step="1" required value="${isNaN(pctActual) ? 0 : pctActual}" oninput="sincronizarPorcentaje(this)" />
+              <p class="field-error-msg">Entre 0 y 100.</p>
+            </div>
+
+            <div data-field-wrap>
+              <label class="block text-xs font-bold text-cied-ink mb-1">Horas reales *</label>
+              <input type="number" class="tar-horas-reales field-input" min="0" step="0.5" required value="${escaparHtml(horasPrevias)}" placeholder="Ej. 12" />
+              <p class="field-error-msg">Ingresa las horas reales.</p>
+            </div>
+
+            <div data-field-wrap>
+              <label class="block text-xs font-bold text-cied-ink mb-1">Reprocesos *</label>
+              <input type="number" class="tar-reprocesos field-input" min="0" step="1" required value="0" />
+              <p class="field-error-msg">Valor válido ≥ 0.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-cied-ink mb-1">Categoría de restricción</label>
+              <select class="tar-categoria field-input bg-white">
+                <option value="">Sin restricción</option>
+                <option value="Insumos / Información">Insumos / Información</option>
+                <option value="Alcance / Cambios">Alcance / Cambios</option>
+                <option value="Capacidad / Imprevistos">Capacidad / Imprevistos</option>
+                <option value="Dependencia externa">Dependencia externa</option>
+                <option value="Técnica / Herramientas">Técnica / Herramientas</option>
+                <option value="Otra">Otra</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-cied-ink mb-1">Restricciones (¿Qué te frenó?)</label>
+              <textarea class="tar-restricciones field-input" rows="2" placeholder="Describe bloqueos o demoras..."></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-cied-ink mb-1">Propuesta de solución</label>
+              <textarea class="tar-propuesta field-input" rows="2" placeholder="Acción recomendada para resolverlo..."></textarea>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-cied-ink mb-1">Ajuste acordado con el Gestor</label>
+              <textarea class="tar-ajuste field-input" rows="2" placeholder="Reprogramación, cambio de alcance u acuerdo..."></textarea>
+            </div>
+
+            <div data-field-wrap>
+              <label class="block text-xs font-bold text-cied-ink mb-1">Estado final del entregable *</label>
+              <select class="tar-estado-final field-input bg-white" required onchange="toggleMotivosTarea(this)">
+                <option value="" ${!esHecha && estadoActual !== 'Bloqueada' && estadoActual !== 'Cancelada' ? 'selected' : ''}>Selecciona...</option>
+                <option value="Terminado" ${esHecha ? 'selected' : ''}>Terminado</option>
+                <option value="No terminado" ${!esHecha && (estadoActual === 'Bloqueada' || estadoActual === 'Cancelada') ? 'selected' : ''}>No terminado</option>
+              </select>
+              <p class="field-error-msg">Selecciona el estado final.</p>
+              <div class="motivos-box hidden mt-2.5 p-3 rounded-xl bg-rose-50/70 border border-rose-200">
+                <p class="text-xs font-bold text-rose-800 mb-1.5">Si no se terminó, selecciona el motivo:</p>
+                <div class="space-y-1.5 text-xs text-cied-ink">
+                  <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="motivo-check accent-rose-600" value="Faltó insumo de otra Área" /> Faltó insumo de otra Área</label>
+                  <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="motivo-check accent-rose-600" value="Cambió el alcance" /> Cambió el alcance</label>
+                  <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="motivo-check accent-rose-600" value="Atendió otro proyecto (imprevisto)" /> Atendió otro proyecto (imprevisto)</label>
+                  <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="motivo-check accent-rose-600" value="Subestimación de tiempo / complejidad" /> Subestimación de tiempo / complejidad</label>
+                </div>
+                <p class="motivos-error-msg hidden mt-1.5 text-xs font-semibold text-rose-600">Selecciona al menos un motivo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const selFinal = div.querySelector('.tar-estado-final');
+      toggleMotivosTarea(selFinal);
+      return div;
+    }
+
+    function sincronizarEstado(sel) {
+      const card = sel.closest('.tarea-item');
+      const pct = card.querySelector('.tar-porcentaje');
+      const selFinal = card.querySelector('.tar-estado-final');
+      if (sel.value === 'Hecha') {
+        pct.value = 100;
+        if (selFinal) selFinal.value = 'Terminado';
+      } else if (sel.value === 'Bloqueada' || sel.value === 'Cancelada') {
+        if (selFinal) selFinal.value = 'No terminado';
+      }
+      if (selFinal) toggleMotivosTarea(selFinal);
+      sincronizarUI();
+    }
+
+    function sincronizarPorcentaje(inp) {
+      const card = inp.closest('.tarea-item');
+      const estado = card.querySelector('.tar-estado');
+      const selFinal = card.querySelector('.tar-estado-final');
+      const val = parseFloat(inp.value);
+      if (val === 100) {
+        if (estado && estado.value !== 'Hecha') estado.value = 'Hecha';
+        if (selFinal) selFinal.value = 'Terminado';
+      } else if (!isNaN(val) && val > 0 && val < 100 && estado && estado.value === 'Hecha') {
+        estado.value = 'En curso';
+      }
+      if (selFinal) toggleMotivosTarea(selFinal);
+      sincronizarUI();
+    }
+
+    function toggleMotivosTarea(sel) {
+      const card = sel.closest('.tarea-item');
+      const box = card.querySelector('.motivos-box');
+      if (box) box.classList.toggle('hidden', sel.value !== 'No terminado');
+    }
+
+    function addImprevisto() {
+      const empty = document.getElementById('imprevistos-empty');
+      if (empty) empty.classList.add('hidden');
+
+      const container = document.getElementById('imprevistos-container');
+      const div = document.createElement('div');
+      div.className = 'imprevisto-row anim-enter bg-rose-50/40 border border-rose-200 rounded-2xl p-4 relative space-y-3';
+      let optionsContratos = '<option value="">Contrato (catálogo)...</option>';
+      for (const c in catContratos) optionsContratos += `<option value="${escaparHtml(c)}">${escaparHtml(c)}</option>`;
+
+      div.innerHTML = `
+        <button type="button" onclick="animarRemocionNovedad(this.parentElement, 'imprevistos')" title="Eliminar imprevisto" class="absolute top-3 right-3 w-7 h-7 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs flex items-center justify-center transition cursor-pointer">✕</button>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pr-8">
+          <div data-field-wrap>
+            <label class="block text-xs font-bold text-cied-ink mb-1">Tipo *</label>
+            <select class="imp-tipo field-input bg-white" required>
+              <option value="">Selecciona tipo...</option>
+              <option value="Soporte urgente">Soporte urgente</option>
+              <option value="Cambio de alcance">Cambio de alcance</option>
+              <option value="Reunión / Comité">Reunión / Comité</option>
+              <option value="Corrección externa">Corrección externa</option>
+              <option value="Otro">Otro</option>
+            </select>
+            <p class="field-error-msg">Requerido.</p>
+          </div>
+          <div class="md:col-span-2" data-field-wrap>
+            <label class="block text-xs font-bold text-cied-ink mb-1">¿Qué pasó? (Descripción) *</label>
+            <input type="text" class="imp-descripcion field-input bg-white" placeholder="Describe brevemente el imprevisto atendido" required />
+            <p class="field-error-msg">Requerido.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-cied-ink mb-1">Contrato</label>
+            <select class="imp-contrato field-input bg-white mb-1.5" onchange="actualizarProductosImprevisto(this)">${optionsContratos}</select>
+            <input type="text" class="imp-contrato-manual field-input text-xs border-dashed" placeholder="O escribe contrato manual" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cied-ink mb-1">Producto</label>
+            <select class="imp-producto field-input bg-white mb-1.5"><option value="">Producto (catálogo)...</option></select>
+            <input type="text" class="imp-producto-manual field-input text-xs border-dashed" placeholder="O escribe producto manual" />
+          </div>
+          <div data-field-wrap>
+            <label class="block text-xs font-bold text-cied-ink mb-1">Días-persona *</label>
+            <input type="number" class="imp-dias field-input bg-white" placeholder="Ej. 0.5" min="0.1" step="0.1" required />
+            <p class="field-error-msg">Ingresa los días (> 0).</p>
+          </div>
+        </div>
+      `;
+      container.appendChild(div);
+      sincronizarUI();
+    }
+
+    function actualizarProductosImprevisto(selContrato) {
+      const card = selContrato.closest('.imprevisto-row');
+      const selProd = card.querySelector('.imp-producto');
+      selProd.innerHTML = '<option value="">Producto (catálogo)...</option>';
+      const productosObj = catContratos[selContrato.value];
+      if (productosObj) {
+        for (const p in productosObj) {
+          selProd.innerHTML += `<option value="${escaparHtml(p)}">${escaparHtml(p)}</option>`;
+        }
+      }
+    }
+
+    function addAusencia() {
+      const empty = document.getElementById('ausencias-empty');
+      if (empty) empty.classList.add('hidden');
+
+      const container = document.getElementById('ausencias-container');
+      const div = document.createElement('div');
+      div.className = 'ausencia-row anim-enter bg-amber-50/40 border border-amber-200 rounded-2xl p-4 relative';
+      div.innerHTML = `
+        <button type="button" onclick="animarRemocionNovedad(this.parentElement, 'ausencias')" title="Eliminar ausencia" class="absolute top-3 right-3 w-7 h-7 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs flex items-center justify-center transition cursor-pointer">✕</button>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 pr-8">
+          <div data-field-wrap>
+            <label class="block text-xs font-bold text-cied-ink mb-1">Fecha *</label>
+            <input type="date" class="aus-fecha field-input bg-white" required />
+            <p class="field-error-msg">Fecha req.</p>
+          </div>
+          <div data-field-wrap>
+            <label class="block text-xs font-bold text-cied-ink mb-1">Días *</label>
+            <input type="number" class="aus-dias field-input bg-white" placeholder="Ej. 1" min="0.5" step="0.5" required />
+            <p class="field-error-msg">Días > 0.</p>
+          </div>
+          <div class="md:col-span-2" data-field-wrap>
+            <label class="block text-xs font-bold text-cied-ink mb-1">Motivo *</label>
+            <input type="text" class="aus-motivo field-input bg-white" placeholder="Ej. Vacaciones, incapacidad, permiso" required />
+            <p class="field-error-msg">Indica el motivo.</p>
+          </div>
+        </div>
+      `;
+      container.appendChild(div);
+      sincronizarUI();
+    }
+
+    function animarRemocionNovedad(el, tipo) {
+      if (!el) return;
+      el.classList.add('anim-removing');
+      setTimeout(() => {
+        el.remove();
+        if (tipo === 'imprevistos' && document.querySelectorAll('.imprevisto-row').length === 0) {
+          document.getElementById('imprevistos-empty')?.classList.remove('hidden');
+        }
+        if (tipo === 'ausencias' && document.querySelectorAll('.ausencia-row').length === 0) {
+          document.getElementById('ausencias-empty')?.classList.remove('hidden');
+        }
+        sincronizarUI();
+      }, 200);
+    }
+
+    function validarCampo(campo) {
+      if (!campo || campo.disabled || campo.readOnly) return true;
+      const esRequerido = campo.hasAttribute('required');
+      const valor = (campo.value || '').trim();
+      let valido = true;
+      if (esRequerido && !valor) valido = false;
+      else if (campo.type === 'number' && valor !== '') {
+        const num = parseFloat(valor);
+        const min = campo.hasAttribute('min') ? parseFloat(campo.getAttribute('min')) : -Infinity;
+        const max = campo.hasAttribute('max') ? parseFloat(campo.getAttribute('max')) : Infinity;
+        if (isNaN(num) || num < min || num > max) valido = false;
+      }
+      campo.classList.toggle('is-invalid', !valido);
+      const wrap = campo.closest('[data-field-wrap]');
+      if (wrap) {
+        const errEl = wrap.querySelector('.field-error-msg');
+        if (errEl) errEl.classList.toggle('visible', !valido);
+      }
+      return valido;
+    }
+
+    function validarFormularioCompleto() {
+      const form = document.getElementById('form-seguimiento');
+      if (!form) return true;
+      let todoValido = true;
+      form.querySelectorAll('input[required], select[required], textarea[required], input[type="number"]').forEach(campo => {
+        if (!validarCampo(campo)) todoValido = false;
+      });
+
+      document.querySelectorAll('.tarea-item').forEach(card => {
+        const estadoFinal = card.querySelector('.tar-estado-final')?.value;
+        const errMotivo = card.querySelector('.motivos-error-msg');
+        if (estadoFinal === 'No terminado') {
+          const marcados = card.querySelectorAll('.motivo-check:checked').length;
+          if (marcados === 0) {
+            todoValido = false;
+            errMotivo?.classList.remove('hidden');
+          } else {
+            errMotivo?.classList.add('hidden');
+          }
+        } else {
+          errMotivo?.classList.add('hidden');
+        }
+      });
+
+      return todoValido;
+    }
+
+    function escaparHtml(valor) {
+      return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatearFecha(valor) {
+      if (!valor) return 'No definida';
+      const soloFecha = String(valor).split('T')[0];
+      const partes = soloFecha.split('-');
+      return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : soloFecha;
+    }
+
+    function imprimirResumen() {
+      const modal = document.getElementById('modalResumen');
+      if (modal && modal.classList.contains('hidden')) {
+        alert('Primero revisa el resumen antes de imprimir.');
+        return;
+      }
+      const resumen = document.getElementById('resumen-contenido');
+      const contenidoImprimible = document.getElementById('print-resumen');
+      if (resumen && contenidoImprimible) {
+        contenidoImprimible.innerHTML = resumen.innerHTML;
+      }
+      window.print();
+    }
+
+    function abrirResumen(e) {
+      e.preventDefault();
+      if (!validarFormularioCompleto()) {
+        const primerInvalido = document.querySelector('#form-seguimiento .is-invalid, #form-seguimiento .motivos-error-msg:not(.hidden)');
+        if (primerInvalido) {
+          primerInvalido.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (primerInvalido.focus) primerInvalido.focus();
+        }
+        return;
+      }
+
+      const nombre = document.getElementById('nombre').value;
+      const ciclo = document.getElementById('ciclo').value;
+      const area = document.getElementById('area').value;
+      const fechaReporte = document.getElementById('fecha_reporte').value;
+
+      const itemsTareas = [...document.querySelectorAll('.tarea-item')];
+      if (itemsTareas.length === 0) {
+        alert('No hay tareas cargadas para este ciclo. Selecciona un ciclo con tareas planeadas.');
+        return;
+      }
+
+      const tareas = itemsTareas.map(row => {
+        const motivoArr = Array.from(row.querySelectorAll('.motivo-check:checked')).map(cb => cb.value);
+        return {
+          id: row.getAttribute('data-id'),
+          entregable: row.getAttribute('data-entregable'),
+          contrato: row.getAttribute('data-contrato'),
+          producto: row.getAttribute('data-producto'),
+          componente: row.getAttribute('data-componente'),
+          estado: row.querySelector('.tar-estado').value,
+          porcentaje: parseFloat(row.querySelector('.tar-porcentaje').value) || 0,
+          horas_reales: parseFloat(row.querySelector('.tar-horas-reales').value) || 0,
+          reprocesos: parseInt(row.querySelector('.tar-reprocesos').value, 10) || 0,
+          categoria: row.querySelector('.tar-categoria').value,
+          restricciones: row.querySelector('.tar-restricciones').value.trim(),
+          propuesta: row.querySelector('.tar-propuesta').value.trim(),
+          ajuste: row.querySelector('.tar-ajuste').value.trim(),
+          estado_final: row.querySelector('.tar-estado-final').value,
+          motivos: motivoArr.join(' | ')
+        };
+      });
+
+      const imprevistos = [];
+      document.querySelectorAll('.imprevisto-row').forEach(row => {
+        const tipo = row.querySelector('.imp-tipo').value;
+        const descripcion = row.querySelector('.imp-descripcion').value.trim();
+        const contrato = row.querySelector('.imp-contrato-manual').value.trim() || row.querySelector('.imp-contrato').value;
+        const producto = row.querySelector('.imp-producto-manual').value.trim() || row.querySelector('.imp-producto').value;
+        const dias = parseFloat(row.querySelector('.imp-dias').value) || 0;
+        if (tipo || descripcion) {
+          imprevistos.push({ tipo, descripcion, contrato, producto, dias });
+        }
+      });
+
+      const ausencias = [];
+      document.querySelectorAll('.ausencia-row').forEach(row => {
+        const fecha = row.querySelector('.aus-fecha').value;
+        const dias = parseFloat(row.querySelector('.aus-dias').value) || 0;
+        const motivo = row.querySelector('.aus-motivo').value.trim();
+        if (dias > 0) {
+          ausencias.push({ fecha, dias, motivo });
+        }
+      });
+
+      datosSeguimiento = {
+        nombre,
+        ciclo,
+        area,
+        fecha_reporte: fechaReporte,
+        tareas: tareas.map(({ entregable, contrato, producto, componente, ...payload }) => payload),
+        imprevistos,
+        ausencias,
+        funciono: document.getElementById('funciono').value.trim(),
+        cambiare: document.getElementById('cambiare').value.trim()
+      };
+
+      const totalHorasReales = tareas.reduce((acc, t) => acc + t.horas_reales, 0);
+      const promedioAvance = Math.round(tareas.reduce((acc, t) => acc + t.porcentaje, 0) / tareas.length);
+      const terminadas = tareas.filter(t => t.estado_final === 'Terminado').length;
+
+      let html = `
+        <div style="border-bottom:2px solid #14879a;padding-bottom:10px;margin-bottom:15px">
+          <h1 style="color:#14879a;font-size:18px;margin:0;font-weight:bold">CIED Ingeniería S.A.S.</h1>
+          <p style="font-size:12px;color:#666;margin:4px 0 0 0">Ficha de Seguimiento y Cierre · Formato CC-F01</p>
+        </div>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:18px;font-size:12px">
+          <tr><td style="padding:5px 8px 5px 0;width:180px;border-bottom:1px solid #ddd"><strong>Profesional:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(nombre)}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Área / Especialidad:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(area || 'No definida')}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Ciclo evaluado:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">Ciclo ${escaparHtml(ciclo)}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Fecha de seguimiento:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(formatearFecha(fechaReporte))}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Entregables terminados:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${terminadas} de ${tareas.length}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Avance promedio:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${promedioAvance} %</td></tr>
+          <tr><td style="padding:5px 8px 5px 0"><strong>Horas reales totales:</strong></td><td style="padding:5px 0">${totalHorasReales.toFixed(1)} h</td></tr>
+        </table>
+        <h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px;margin-bottom:12px">Detalle de Tareas (${tareas.length})</h2>
+      `;
+
+      tareas.forEach(t => {
+        html += `<div class="resumen-proyecto" style="margin-bottom:12px;border:1px solid #bbb;border-left:4px solid #f29f05;padding:10px;font-size:12px">
+          <p style="margin:0"><strong>[${escaparHtml(t.id)}] ${escaparHtml(t.entregable)}</strong></p>
+          <p style="margin:3px 0;color:#555">${escaparHtml(t.contrato)} › ${escaparHtml(t.producto)}${t.componente ? ' › ' + escaparHtml(t.componente) : ''}</p>
+          <p style="margin:4px 0"><strong>Estado:</strong> ${escaparHtml(t.estado)} &nbsp; <strong>Avance:</strong> ${t.porcentaje} % &nbsp; <strong>Horas reales:</strong> ${t.horas_reales} h &nbsp; <strong>Reprocesos:</strong> ${t.reprocesos} &nbsp; <strong>Cierre:</strong> ${escaparHtml(t.estado_final)}</p>
+          ${t.restricciones ? `<p style="margin:3px 0"><strong>Restricciones (${escaparHtml(t.categoria || 'General')}):</strong> ${escaparHtml(t.restricciones)}</p>` : ''}
+          ${t.propuesta ? `<p style="margin:3px 0"><strong>Propuesta:</strong> ${escaparHtml(t.propuesta)}</p>` : ''}
+          ${t.ajuste ? `<p style="margin:3px 0"><strong>Ajuste acordado:</strong> ${escaparHtml(t.ajuste)}</p>` : ''}
+          ${t.motivos ? `<p style="margin:3px 0"><strong>Motivo no terminado:</strong> ${escaparHtml(t.motivos)}</p>` : ''}
+        </div>`;
+      });
+
+      if (imprevistos.length > 0) {
+        html += `<h2 style="color:#be123c;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px;margin:14px 0 10px 0">Imprevistos (${imprevistos.length})</h2>`;
+        imprevistos.forEach(i => {
+          html += `<div class="resumen-entregable" style="margin-bottom:8px;padding:7px;border:1px solid #ddd;font-size:12px">
+            <strong>${escaparHtml(i.tipo)}:</strong> ${escaparHtml(i.descripcion)} (${i.dias} días) — ${escaparHtml(i.contrato || 'Sin contrato')} ${i.producto ? '/ ' + escaparHtml(i.producto) : ''}
+          </div>`;
+        });
+      }
+
+      if (ausencias.length > 0) {
+        html += `<h2 style="color:#b45309;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px;margin:14px 0 10px 0">Ausencias (${ausencias.length})</h2>`;
+        ausencias.forEach(a => {
+          html += `<div class="resumen-entregable" style="margin-bottom:8px;padding:7px;border:1px solid #ddd;font-size:12px">
+            <strong>${escaparHtml(formatearFecha(a.fecha))}:</strong> ${a.dias} día(s) — ${escaparHtml(a.motivo)}
+          </div>`;
+        });
+      }
+
+      if (datosSeguimiento.funciono || datosSeguimiento.cambiare) {
+        html += `<h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px;margin:14px 0 10px 0">Retroalimentación</h2>
+        <div style="font-size:12px">
+          ${datosSeguimiento.funciono ? `<p style="margin:4px 0"><strong>Lo que funcionó:</strong> ${escaparHtml(datosSeguimiento.funciono)}</p>` : ''}
+          ${datosSeguimiento.cambiare ? `<p style="margin:4px 0"><strong>Lo que cambiaré:</strong> ${escaparHtml(datosSeguimiento.cambiare)}</p>` : ''}
+        </div>`;
+      }
+
+      document.getElementById('resumen-contenido').innerHTML = html;
+      document.getElementById('print-resumen').innerHTML = html;
+      document.getElementById('modalResumen').classList.remove('hidden');
+    }
+
+    function cerrarResumen() { document.getElementById('modalResumen').classList.add('hidden'); }
+
+    function confirmarEnvio() {
+      const btnEnviar = document.getElementById('btn-enviar-excel');
+      const spinner = document.getElementById('spinner-envio');
+      const textoBtn = document.getElementById('texto-enviar-excel');
+      if (btnEnviar) btnEnviar.disabled = true;
+      if (spinner) spinner.classList.remove('hidden');
+      if (textoBtn) textoBtn.textContent = 'Enviando...';
+
+      const restaurarBoton = () => {
+        if (btnEnviar) btnEnviar.disabled = false;
+        if (spinner) spinner.classList.add('hidden');
+        if (textoBtn) textoBtn.textContent = 'Guardar en Excel';
+      };
+
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ etapa: 'Seguimiento', record: datosSeguimiento })
+      })
+      .then(res => res.json())
+      .then(data => {
+        restaurarBoton();
+        if (data.ok) {
+          alert('¡Seguimiento y cierre guardados exitosamente! Se actualizó el avance en Planeación.');
+          document.getElementById('modalResumen').classList.add('hidden');
+          document.getElementById('form-seguimiento').reset();
+          document.getElementById('fecha_reporte').value = hoyIso();
+          document.getElementById('imprevistos-container').innerHTML = '<div id="imprevistos-empty" class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4 text-center text-xs text-cied-muted">Sin imprevistos registrados. Usa «+ Añadir Imprevisto» solo si atendiste trabajos fuera de la planeación.</div>';
+          document.getElementById('ausencias-container').innerHTML = '<div id="ausencias-empty" class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4 text-center text-xs text-cied-muted">Sin ausencias registradas en este ciclo.</div>';
+          document.getElementById('tareas-asignadas').innerHTML = '<div class="bg-cied-surface border border-dashed border-slate-300 rounded-2xl p-6 text-center text-sm text-cied-muted">Selecciona tu nombre y el ciclo para consultar las tareas que registraste en Planeación.</div>';
+          document.getElementById('ciclo').innerHTML = '<option value="">Primero selecciona tu nombre...</option>';
+          tareasCargadas = [];
+          actualizarBadgeTareas(0);
+          sincronizarUI();
+        } else {
+          alert('Error: ' + data.error);
+        }
+      })
+      .catch(err => {
+        restaurarBoton();
+        alert('Error de conexión al guardar seguimiento.');
+      });
+    }
+
+    let sincronizando = false;
+    function sincronizarUI() {
+      if (sincronizando) return;
+      sincronizando = true;
+      try {
+        const form = document.getElementById('form-seguimiento');
+        let pct = 0;
+        if (form) {
+          const req = [...form.querySelectorAll('[required]')];
+          pct = req.length ? Math.round(req.filter(e => String(e.value || '').trim() !== '').length / req.length * 100) : 0;
+          const agua = document.getElementById('agua');
+          const pctEl = document.getElementById('pct');
+          if (agua) agua.style.width = pct + '%';
+          if (pctEl) pctEl.textContent = pct + ' %';
+        }
+        actualizarResumenSticky();
+        actualizarStepper(pct);
+      } finally {
+        sincronizando = false;
+      }
+    }
+
+    function actualizarResumenSticky() {
+      const nombre = document.getElementById('nombre')?.value || 'Sin seleccionar';
+      const ciclo = document.getElementById('ciclo')?.value;
+      const area = document.getElementById('area')?.value || '—';
+      const fecha = document.getElementById('fecha_reporte')?.value;
+
+      document.getElementById('live-nombre').textContent = nombre;
+      document.getElementById('live-badge-ciclo').textContent = ciclo ? `Ciclo ${ciclo}` : 'Ciclo —';
+      document.getElementById('live-area').textContent = area;
+      document.getElementById('live-fecha').textContent = fecha ? formatearFecha(fecha) : '—';
+
+      const cards = [...document.querySelectorAll('.tarea-item')];
+      let sumPct = 0;
+      let sumHoras = 0;
+      let terminadas = 0;
+      let listaHtml = '';
+
+      cards.forEach(card => {
+        const id = card.getAttribute('data-id') || '';
+        const ent = card.getAttribute('data-entregable') || 'Entregable';
+        const estado = card.querySelector('.tar-estado')?.value || 'Por hacer';
+        const pct = parseFloat(card.querySelector('.tar-porcentaje')?.value) || 0;
+        const hrs = parseFloat(card.querySelector('.tar-horas-reales')?.value) || 0;
+        const estadoFinal = card.querySelector('.tar-estado-final')?.value || 'No terminado';
+
+        sumPct += pct;
+        sumHoras += hrs;
+        if (estadoFinal === 'Terminado') terminadas++;
+
+        const badgeTone = estado === 'Hecha'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : estado === 'Bloqueada'
+            ? 'bg-rose-50 text-rose-700 border-rose-200'
+            : 'bg-cyan-50 text-cied-tealDark border-cyan-200';
+
+        listaHtml += `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold text-cied-tealDark">${escaparHtml(id)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeTone}">${escaparHtml(estado)}</span>
+            </div>
+            <div class="font-bold text-cied-ink truncate">${escaparHtml(ent)}</div>
+            <div class="flex items-center justify-between text-[11px] text-cied-muted tabular-nums">
+              <span>Avance: <strong class="text-cied-ink">${pct}%</strong></span>
+              <span>Reales: <strong class="text-cied-ink">${hrs.toFixed(1)} h</strong></span>
+            </div>
+          </div>
+        `;
+      });
+
+      const promPct = cards.length > 0 ? Math.round(sumPct / cards.length) : 0;
+      const imps = document.querySelectorAll('.imprevisto-row').length;
+      const auss = document.querySelectorAll('.ausencia-row').length;
+
+      document.getElementById('live-terminadas').textContent = `${terminadas} / ${cards.length}`;
+      document.getElementById('live-horas-reales').textContent = `${sumHoras.toFixed(1)} h`;
+      document.getElementById('live-avance-prom').textContent = `${promPct} %`;
+      document.getElementById('live-counts').textContent = `${imps} imp · ${auss} aus`;
+      document.getElementById('live-tareas-list').innerHTML = listaHtml || `
+        <div class="text-cied-muted bg-slate-50 border border-dashed border-slate-200 rounded-xl p-3 text-center">
+          Aún no hay tareas cargadas para el ciclo.
+        </div>`;
+
+      const tanque = document.getElementById('tanque');
+      const livePctText = document.getElementById('live-pct-text');
+      const liveOccBar = document.getElementById('live-occ-bar');
+      const leyenda = document.getElementById('leyenda-avance');
+
+      if (tanque) {
+        tanque.classList.remove('occ-warn', 'occ-low', 'occ-good-dark');
+        tanque.querySelector('i').style.width = `${Math.min(100, Math.max(0, promPct))}%`;
+        tanque.querySelector('b').textContent = `Avance del ciclo: ${promPct} %`;
+        if (promPct >= 80) tanque.classList.add('occ-good-dark');
+        else if (promPct >= 40) tanque.classList.add('occ-warn');
+        else tanque.classList.add('occ-low');
+      }
+
+      if (leyenda) {
+        leyenda.textContent = cards.length === 0
+          ? 'Sin tareas cargadas'
+          : `${terminadas} de ${cards.length} terminada(s)`;
+      }
+
+      let colorClass = 'text-emerald-700';
+      let barClass = 'bg-emerald-500';
+      if (promPct < 40) { colorClass = 'text-cied-tealDark'; barClass = 'bg-cied-teal'; }
+      else if (promPct < 80) { colorClass = 'text-amber-700'; barClass = 'bg-amber-500'; }
+
+      if (livePctText) {
+        livePctText.className = `tabular-nums font-extrabold ${colorClass}`;
+        livePctText.textContent = `${promPct} %`;
+      }
+      if (liveOccBar) {
+        liveOccBar.className = `h-full rounded-full transition-all duration-300 ${barClass}`;
+        liveOccBar.style.width = `${Math.min(100, Math.max(0, promPct))}%`;
+      }
+    }
+
+    function actualizarStepper(pctAvance) {
+      const s1 = document.getElementById('stepper-1');
+      const s2 = document.getElementById('stepper-2');
+      const s3 = document.getElementById('stepper-3');
+      const s4 = document.getElementById('stepper-4');
+      const st1 = document.getElementById('stepper-1-status');
+      const st2 = document.getElementById('stepper-2-status');
+      const st3 = document.getElementById('stepper-3-status');
+      const st4 = document.getElementById('stepper-4-status');
+
+      const step1Done = !!document.getElementById('nombre')?.value && !!document.getElementById('ciclo')?.value;
+      const cards = document.querySelectorAll('.tarea-item').length;
+      const horasCompletas = cards > 0 && [...document.querySelectorAll('.tar-horas-reales')].every(i => String(i.value).trim() !== '');
+      const step2Done = cards > 0 && horasCompletas;
+      const novCount = document.querySelectorAll('.imprevisto-row, .ausencia-row').length;
+      const retroOk = !!(document.getElementById('funciono')?.value.trim() || document.getElementById('cambiare')?.value.trim());
+
+      [s1, s2, s3, s4].forEach(el => el && el.classList.remove('is-active', 'is-completed'));
+
+      if (step1Done) { s1?.classList.add('is-completed'); if (st1) st1.textContent = 'Completado'; }
+      else { s1?.classList.add('is-active'); if (st1) st1.textContent = 'En curso'; }
+
+      if (step2Done) { s2?.classList.add('is-completed'); if (st2) st2.textContent = `${cards} completada(s)`; }
+      else if (step1Done) { s2?.classList.add('is-active'); if (st2) st2.textContent = cards > 0 ? `${cards} cargada(s)` : 'Sin tareas'; }
+      else { if (st2) st2.textContent = 'Pendiente'; }
+
+      if (novCount > 0) { s3?.classList.add('is-completed'); if (st3) st3.textContent = `${novCount} registro(s)`; }
+      else { if (st3) st3.textContent = 'Opcional'; }
+
+      if (retroOk && pctAvance === 100 && cards > 0) { s4?.classList.add('is-completed'); if (st4) st4.textContent = 'Listo para cerrar'; }
+      else if (step2Done) { s4?.classList.add('is-active'); if (st4) st4.textContent = 'Revisar y cerrar'; }
+      else { if (st4) st4.textContent = 'Pendiente'; }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('form-seguimiento');
+      if (!form) return;
+
+      ['input', 'change'].forEach(t => {
+        form.addEventListener(t, (ev) => {
+          if (ev.target && ev.target.matches('input, select, textarea')) {
+            validarCampo(ev.target);
+            if (ev.target.classList.contains('motivo-check')) {
+              const card = ev.target.closest('.tarea-item');
+              if (card && card.querySelectorAll('.motivo-check:checked').length > 0) {
+                card.querySelector('.motivos-error-msg')?.classList.add('hidden');
+              }
+            }
+            sincronizarUI();
+          }
+        });
+      });
+
+      form.addEventListener('blur', (ev) => {
+        if (ev.target && ev.target.matches('input[required], select[required], textarea[required], input[type="number"]')) {
+          validarCampo(ev.target);
+        }
+      }, true);
+    });
+
+    window.onload = cargarCatalogos;
+  </script>
+</body>
+</html>
