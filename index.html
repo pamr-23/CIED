@@ -1,378 +1,715 @@
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planeación de Ciclo - CIED Ingeniería S.A.S.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-<script>
-    // Configuración de colores y tipografía corporativa CIED en Tailwind CDN
-tailwind.config = {
-theme: {
-extend: {
-          fontFamily: {
-            sans: ['Figtree', 'sans-serif'],
-          },
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
           fontFamily: { sans: ['Figtree', 'sans-serif'] },
-colors: {
-cied: {
-teal: '#14879a',
-@@ -70,7 +67,6 @@
-box-shadow: 0 16px 36px -12px rgba(9, 60, 70, 0.12), 0 4px 10px -2px rgba(9, 60, 70, 0.05);
-}
+          colors: {
+            cied: {
+              teal: '#14879a',
+              tealDark: '#0d5e6b',
+              tealDeep: '#093c46',
+              orange: '#f29f05',
+              orangeLight: '#ffb52e',
+              ink: '#1e2f37',
+              muted: '#5c6e77',
+              surface: '#f4f8f9',
+            }
+          }
+        }
+      }
+    };
+  </script>
 
-    /* Stepper vertical numerado (estados: active, completed, pending) */
-.step-item {
-position: relative;
-display: flex;
-@@ -92,9 +88,7 @@
-transition: background-color 0.25s ease;
-}
-
-    .step-item.is-completed:not(:last-child)::after {
-      background: var(--cied-teal);
+  <style>
+    :root {
+      --cied-teal: #14879a;
+      --cied-teal-dark: #0d5e6b;
+      --cied-teal-deep: #093c46;
+      --cied-orange: #f29f05;
+      --cied-orange-light: #ffb52e;
+      --cied-ink: #1e2f37;
+      --cied-surface: #f4f8f9;
+      --cied-border: #dce7ea;
     }
+
+    html body {
+      font-family: 'Figtree', sans-serif;
+      color: var(--cied-ink);
+      background-color: #eef5f6;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(20, 135, 154, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(242, 159, 5, 0.07) 0%, transparent 40%),
+        linear-gradient(rgba(9, 60, 70, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(9, 60, 70, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+    }
+
+    .saas-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--cied-border);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px -10px rgba(9, 60, 70, 0.08), 0 2px 6px -1px rgba(9, 60, 70, 0.04);
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .saas-card:hover {
+      box-shadow: 0 16px 36px -12px rgba(9, 60, 70, 0.12), 0 4px 10px -2px rgba(9, 60, 70, 0.05);
+    }
+
+    .step-item {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      transition: background-color 0.2s ease;
+    }
+
+    .step-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 27px;
+      top: 42px;
+      bottom: -8px;
+      width: 2px;
+      background: #dbe6e9;
+      transition: background-color 0.25s ease;
+    }
+
     .step-item.is-completed:not(:last-child)::after { background: var(--cied-teal); }
 
-.step-badge {
-width: 32px;
-@@ -112,9 +106,7 @@
-z-index: 1;
-}
-
-    .step-item.is-active {
-      background: rgba(20, 135, 154, 0.07);
+    .step-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      border: 2px solid #cbd8dc;
+      background: #fff;
+      color: #64748b;
+      transition: all 0.25s ease;
+      z-index: 1;
     }
+
     .step-item.is-active { background: rgba(20, 135, 154, 0.07); }
 
-.step-item.is-active .step-badge {
-background: var(--cied-teal);
-@@ -129,7 +121,6 @@
-color: #fff;
-}
+    .step-item.is-active .step-badge {
+      background: var(--cied-teal);
+      border-color: var(--cied-teal);
+      color: #fff;
+      box-shadow: 0 0 0 4px rgba(20, 135, 154, 0.18);
+    }
 
-    /* Campos y estados de foco */
-.field-input {
-width: 100%;
-border: 1.5px solid #cfdce0;
-@@ -180,32 +171,17 @@
-animation: fadeSlideIn 0.18s ease-out;
-}
+    .step-item.is-completed .step-badge {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #fff;
+    }
 
-    /* Animaciones de entrada/salida al agregar o eliminar ítems */
-@keyframes itemEnter {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    .field-input {
+      width: 100%;
+      border: 1.5px solid #cfdce0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.875rem;
+      background-color: #fbfdfd;
+      color: var(--cied-ink);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .field-input:hover:not(:disabled):not([readonly]) {
+      border-color: #9cb6be;
+      background-color: #fff;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--cied-teal);
+      background-color: #fff;
+      box-shadow: 0 0 0 4px rgba(20, 135, 154, 0.14);
+    }
+
+    .field-input[readonly] {
+      background-color: #eaf4f6;
+      border-color: #cde2e6;
+      color: var(--cied-teal-dark);
+      font-weight: 600;
+      cursor: default;
+    }
+
+    .field-input.is-invalid {
+      border-color: #e11d48 !important;
+      background-color: #fff5f7 !important;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12) !important;
+    }
+
+    .field-error-msg {
+      display: none;
+      margin-top: 4px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #e11d48;
+    }
+
+    .field-error-msg.visible {
+      display: block;
+      animation: fadeSlideIn 0.18s ease-out;
+    }
+
+    @keyframes itemEnter {
       from { opacity: 0; transform: translateY(10px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
-}
+    }
 
-@keyframes fadeSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(-3px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    @keyframes fadeSlideIn {
       from { opacity: 0; transform: translateY(-3px); }
       to { opacity: 1; transform: translateY(0); }
-}
-
-    .anim-enter {
-      animation: itemEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
+
     .anim-enter { animation: itemEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-.anim-removing {
-opacity: 0 !important;
-@@ -214,7 +190,6 @@
-pointer-events: none;
-}
-
-    /* Barra de capacidad (#tanque, #tanque i, #tanque b se conservan intactos en IDs/estructura) */
-#tanque {
-height: 36px;
-background: #e2ecef;
-@@ -233,13 +208,8 @@
-transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
-}
-
-    #tanque.occ-warn i {
-      background: linear-gradient(90deg, #f59e0b, #f29f05);
+    .anim-removing {
+      opacity: 0 !important;
+      transform: translateY(-6px) scale(0.98) !important;
+      transition: opacity 0.2s ease, transform 0.2s ease !important;
+      pointer-events: none;
     }
 
-    #tanque.occ-over i {
-      background: linear-gradient(90deg, #ef4444, #dc2626);
+    #tanque {
+      height: 36px;
+      background: #e2ecef;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      margin-top: 14px;
+      border: 1px solid #cddce0;
     }
+
+    #tanque i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #059669);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+    }
+
     #tanque.occ-warn i { background: linear-gradient(90deg, #f59e0b, #f29f05); }
     #tanque.occ-over i { background: linear-gradient(90deg, #ef4444, #dc2626); }
 
-#tanque b {
-position: absolute;
-@@ -252,13 +222,11 @@
-text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
-}
+    #tanque b {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1e2f37;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
 
-    #tanque.occ-over b,
-    #tanque.occ-good-dark b {
     #tanque.occ-over b, #tanque.occ-good-dark b {
-color: #ffffff;
-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-}
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
 
-    /* Barra superior de avance (se mantienen #avance, #tubo, #agua, #pct) */
-#avance {
-background: #ffffff;
-border-bottom: 1px solid var(--cied-border);
-@@ -286,22 +254,15 @@
-}
-}
+    #avance {
+      background: #ffffff;
+      border-bottom: 1px solid var(--cied-border);
+    }
 
-    /* Estilos de impresión: ocultar el resto y mostrar solo el resumen en blanco y negro */
-@media print {
-      @page {
-        margin: 14mm;
-        size: auto;
+    #tubo {
+      flex: 1;
+      height: 10px;
+      background: #e4eff1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #agua {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cied-teal), var(--cied-orange));
+      transition: width 0.45s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
       }
+    }
+
+    @media print {
       @page { margin: 14mm; size: auto; }
-body, html {
-background: #ffffff !important;
-color: #000000 !important;
-font-family: Arial, Helvetica, sans-serif !important;
-}
-      body * {
-        visibility: hidden !important;
+      body, html {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: Arial, Helvetica, sans-serif !important;
       }
-      #resumen-contenido,
-      #resumen-contenido * {
       body * { visibility: hidden !important; }
       #resumen-contenido, #resumen-contenido * {
-visibility: visible !important;
-color: #000000 !important;
-background: #ffffff !important;
-@@ -322,9 +283,7 @@
-box-shadow: none !important;
-border: none !important;
-}
-      #modalResumen .no-print {
-        display: none !important;
+        visibility: visible !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        border-color: #000000 !important;
+        box-shadow: none !important;
+        filter: grayscale(100%) contrast(120%) !important;
+      }
+      #modalResumen {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #modalResumen > div {
+        max-width: 100% !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: none !important;
       }
       #modalResumen .no-print { display: none !important; }
-#resumen-contenido {
-position: static !important;
-width: 100% !important;
-@@ -337,7 +296,6 @@
+      #resumen-contenido {
+        position: static !important;
+        width: 100% !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
 
 <body class="min-h-screen flex flex-col pb-14">
 
-  <!-- CABECERA CORPORATIVA CIED -->
-<header class="relative overflow-hidden text-white" style="background: linear-gradient(125deg, #093c46 0%, #14879a 62%, #199cb1 100%);">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-<div class="flex flex-col sm:flex-row sm:items-center gap-5">
-@@ -369,7 +327,6 @@ <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-</div>
-</header>
+  <header class="relative overflow-hidden text-white" style="background: linear-gradient(125deg, #093c46 0%, #14879a 62%, #199cb1 100%);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+        <div class="bg-white rounded-2xl p-2.5 shadow-md inline-flex items-center justify-center w-fit shrink-0">
+          <img src="LOGO.jpg" alt="CIED Ingeniería S.A.S." class="h-12 sm:h-14 w-auto object-contain" />
+        </div>
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-2" style="background: rgba(242, 159, 5, 0.2); color: #ffd275; border: 1px solid rgba(242, 159, 5, 0.4);">
+            <span>Sprint de 2 Semanas</span>
+            <span>•</span>
+            <span>Formato CC-F01</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            Ficha Personal de Planificación
+          </h1>
+          <p class="text-sm text-cyan-100/90 mt-1">
+            Fase de planeación de ciclos — CIED Ingeniería S.A.S. Los campos con <span class="font-bold text-amber-300">*</span> son obligatorios.
+          </p>
+        </div>
+      </div>
 
-  <!-- BARRA DE AVANCE SUPERIOR (IDs preservados: #avance, #tubo, #agua, #pct) -->
-<div id="avance" class="sticky top-0 z-30 backdrop-blur-md bg-white/95 shadow-sm">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-4 text-xs sm:text-sm font-bold text-cied-ink">
-<span class="whitespace-nowrap text-cied-tealDark">Tu avance</span>
-@@ -378,16 +335,12 @@ <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-</div>
-</div>
+      <div class="hidden lg:flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-xs">
+        <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
+        <div>
+          <div class="font-semibold text-white">Sincronización Activa</div>
+          <div class="text-cyan-100/80">Conectado a Google Sheets</div>
+        </div>
+      </div>
+    </div>
+  </header>
 
-  <!-- CONTENEDOR PRINCIPAL DE DOS COLUMNAS (70% Formulario / 30% Resumen Sticky) -->
-<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+  <div id="avance" class="sticky top-0 z-30 backdrop-blur-md bg-white/95 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-4 text-xs sm:text-sm font-bold text-cied-ink">
+      <span class="whitespace-nowrap text-cied-tealDark">Tu avance</span>
+      <div id="tubo"><div id="agua"></div></div>
+      <span id="pct" class="whitespace-nowrap tabular-nums text-cied-ink">0 %</span>
+    </div>
+  </div>
 
-      <!-- COLUMNA IZQUIERDA: FORMULARIO (~70% -> 8 de 12 columnas en desktop) -->
-<div class="lg:col-span-8">
-        <!-- SE CONSERVA EL ID #form-planeacion Y onsubmit="abrirResumen(event)" -->
-<form id="form-planeacion" onsubmit="abrirResumen(event)" class="space-y-7" novalidate>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-          <!-- STEPPER VERTICAL NUMERADO (Pasos 1, 2 y 3) -->
-<nav aria-label="Progreso del formulario" class="saas-card p-4 sm:p-5">
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-<a href="#sec-identificacion" id="stepper-1" class="step-item is-active">
-@@ -419,7 +372,6 @@ <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-</div>
-</nav>
+      <div class="lg:col-span-8">
+        <form id="form-planeacion" onsubmit="abrirResumen(event)" class="space-y-7" novalidate>
 
-          <!-- 1. IDENTIFICACIÓN -->
-<section id="sec-identificacion" class="card-elevated saas-card p-6 sm:p-7 space-y-5 border-t-4 border-t-cied-teal">
-<div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
-<div class="flex items-center gap-3">
-@@ -493,7 +445,6 @@ <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">¿Quién soy en este
-</div>
-</section>
+          <nav aria-label="Progreso del formulario" class="saas-card p-4 sm:p-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <a href="#sec-identificacion" id="stepper-1" class="step-item is-active">
+                <span class="step-badge">1</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-cied-tealDark">Paso 1</div>
+                  <div class="text-sm font-bold text-cied-ink">Identificación</div>
+                  <div id="stepper-1-status" class="text-[11px] text-cied-muted">En curso</div>
+                </div>
+              </a>
 
-          <!-- 2. PROYECTOS -->
-<section id="sec-proyectos" class="card-elevated saas-card p-6 sm:p-7 space-y-5 border-t-4 border-t-cied-orange">
-<div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-<div class="flex items-center gap-3">
-@@ -508,11 +459,9 @@ <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">¿Para qué estoy tr
-</button>
-</div>
+              <a href="#sec-proyectos" id="stepper-2" class="step-item">
+                <span class="step-badge">2</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-cied-muted">Paso 2</div>
+                  <div class="text-sm font-bold text-cied-ink">Proyectos y Entregables</div>
+                  <div id="stepper-2-status" class="text-[11px] text-cied-muted">Pendiente</div>
+                </div>
+              </a>
 
-            <!-- Contenedor dinámico #proyectos-container (se mantiene intacto) -->
-<div id="proyectos-container" class="space-y-6"></div>
-</section>
+              <a href="#sec-capacidad" id="stepper-3" class="step-item">
+                <span class="step-badge">3</span>
+                <div>
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-cied-muted">Paso 3</div>
+                  <div class="text-sm font-bold text-cied-ink">Capacidad del Ciclo</div>
+                  <div id="stepper-3-status" class="text-[11px] text-cied-muted">Pendiente</div>
+                </div>
+              </a>
+            </div>
+          </nav>
 
-          <!-- 3. CAPACIDAD (días hábiles del ciclo) -->
-<section id="sec-capacidad" class="card-elevated saas-card p-6 sm:p-7 space-y-5 border-t-4 border-t-cied-tealDeep">
-<div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
-<div class="flex items-center gap-3">
-@@ -546,7 +495,6 @@ <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">¿Con qué cuento? (
-</div>
-</div>
+          <section id="sec-identificacion" class="card-elevated saas-card p-6 sm:p-7 space-y-5 border-t-4 border-t-cied-teal">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-cied-teal text-white text-sm font-extrabold flex items-center justify-center shadow-sm">1</span>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">¿Quién soy en este ciclo?</h2>
+                  <p class="text-xs text-cied-muted">Datos del profesional, ciclo asignado, fechas y rol</p>
+                </div>
+              </div>
+              <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-cied-tealDark border border-cyan-200/70">
+                Identificación
+              </span>
+            </div>
 
-            <!-- Indicador de capacidad (#tanque, i, b se conservan intactos) -->
-<div>
-<div class="flex items-center justify-between text-[11px] font-semibold text-cied-muted mb-1">
-<span>Nivel de carga del sprint</span>
-@@ -556,7 +504,6 @@ <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">¿Con qué cuento? (
-</div>
-</section>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="lg:col-span-2" data-field-wrap>
+                <label for="nombre" class="block text-xs font-bold text-cied-ink mb-1.5">Nombre Completo *</label>
+                <select id="nombre" required class="field-input bg-white" onchange="actualizarArea(this)">
+                  <option value="">Cargando nombres...</option>
+                </select>
+                <p class="field-error-msg" data-error-for="nombre">Selecciona tu nombre completo.</p>
+              </div>
 
-          <!-- BOTÓN PRINCIPAL DE ENVÍO -->
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
-<p class="text-xs text-cied-muted">
-Revisa tu resumen en el panel lateral o abre la ficha completa antes de guardar en Excel.
-@@ -569,7 +516,6 @@ <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">¿Con qué cuento? (
-</form>
-</div>
+              <div data-field-wrap>
+                <label for="ciclo" class="block text-xs font-bold text-cied-ink mb-1.5">Ciclo N° *</label>
+                <select id="ciclo" required class="field-input bg-white" onchange="actualizarFechasCiclo()">
+                  <option value="">Cargando ciclos...</option>
+                </select>
+                <p class="field-error-msg" data-error-for="ciclo">Selecciona el ciclo de planeación.</p>
+              </div>
 
-      <!-- COLUMNA DERECHA: PANEL DE RESUMEN STICKY (~30% -> 4 de 12 columnas en desktop) -->
-<aside class="lg:col-span-4 lg:sticky lg:top-16 space-y-5">
-<div class="saas-card p-6 space-y-5 border-t-4 border-t-cied-teal">
-<div class="flex items-center justify-between border-b border-slate-100 pb-3">
-@@ -582,7 +528,6 @@ <h3 class="text-lg font-extrabold text-cied-ink">Resumen del Ciclo</h3>
-</span>
-</div>
+              <div data-field-wrap>
+                <label for="del" class="block text-xs font-bold text-cied-ink mb-1.5">Del (Fecha Inicio) *</label>
+                <input type="date" id="del" required class="field-input" />
+                <p class="field-error-msg" data-error-for="del">Indica la fecha de inicio.</p>
+              </div>
 
-          <!-- Datos clave en tiempo real -->
-<div class="space-y-2.5 text-xs">
-<div class="flex items-center justify-between py-1 border-b border-slate-100">
-<span class="text-cied-muted font-medium">Profesional</span>
-@@ -598,7 +543,6 @@ <h3 class="text-lg font-extrabold text-cied-ink">Resumen del Ciclo</h3>
-</div>
-</div>
+              <div data-field-wrap>
+                <label for="al" class="block text-xs font-bold text-cied-ink mb-1.5">Al (Fecha Fin) *</label>
+                <input type="date" id="al" required class="field-input" />
+                <p class="field-error-msg" data-error-for="al">Indica la fecha de fin.</p>
+              </div>
 
-          <!-- Métricas de capacidad en tiempo real -->
-<div class="grid grid-cols-3 gap-2 text-center bg-cied-surface p-3 rounded-xl border border-slate-200/70">
-<div>
-<div class="text-[10px] uppercase font-bold text-cied-muted">Días hábiles</div>
-@@ -614,7 +558,6 @@ <h3 class="text-lg font-extrabold text-cied-ink">Resumen del Ciclo</h3>
-</div>
-</div>
+              <div data-field-wrap>
+                <label for="fecha_plan" class="block text-xs font-bold text-cied-ink mb-1.5">Fecha de Planificación *</label>
+                <input type="date" id="fecha_plan" required class="field-input" />
+                <p class="field-error-msg" data-error-for="fecha_plan">Indica la fecha de planificación.</p>
+              </div>
+            </div>
 
-          <!-- Barra de ocupación sincronizada -->
-<div>
-<div class="flex items-center justify-between text-xs font-bold mb-1.5">
-<span class="text-cied-ink">Ocupación actual</span>
-@@ -625,7 +568,6 @@ <h3 class="text-lg font-extrabold text-cied-ink">Resumen del Ciclo</h3>
-</div>
-</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+              <div data-field-wrap>
+                <label for="especialidad" class="block text-xs font-bold text-cied-ink mb-1.5">Especialidad Principal *</label>
+                <select id="especialidad" required class="field-input bg-white">
+                  <option value="">Selecciona...</option>
+                  <option>HIDRÁULICA</option><option>GEOAMBIENTE</option><option>ESTRUCTURAL</option><option>PRESUPUESTOS</option><option>AT - DIBUJO</option><option>AT - TOPOGRAFÍA</option><option>AT - GST</option><option>AT - INGENIERIA BASE</option><option>VIABILIZACIÓN</option><option>GESTORA DE PROYECTOS</option><option>EXTERNO/PROVEEDOR</option><option>OTRA</option>
+                </select>
+                <p class="field-error-msg" data-error-for="especialidad">Selecciona tu especialidad principal.</p>
+              </div>
 
-          <!-- Desglose rápido de proyectos y entregables -->
-<div class="space-y-2">
-<div class="flex items-center justify-between">
-<span class="text-xs font-bold text-cied-ink">Proyectos y Entregables</span>
-@@ -643,7 +585,6 @@ <h3 class="text-lg font-extrabold text-cied-ink">Resumen del Ciclo</h3>
-</div>
-</main>
+              <div data-field-wrap>
+                <label for="rol" class="block text-xs font-bold text-cied-ink mb-1.5">Mi Rol en el Ciclo *</label>
+                <select id="rol" required class="field-input bg-white">
+                  <option>Equipo de Desarrollo Técnico</option>
+                  <option>Líder de Área / Coordinador</option>
+                </select>
+                <p class="field-error-msg" data-error-for="rol">Selecciona tu rol en el ciclo.</p>
+              </div>
+            </div>
+          </section>
 
-  <!-- MODAL RESUMEN (IDs y funciones cerrarResumen / confirmarEnvio / window.print conservados) -->
-<div id="modalResumen" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
-<div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden">
-<div class="no-print p-6 border-b border-slate-200 bg-gradient-to-r from-cied-tealDeep to-cied-teal text-white flex items-center justify-between">
-@@ -676,10 +617,6 @@ <h3 class="text-xl font-extrabold">Ficha Guía de Actividades</h3>
-</div>
-</div>
+          <section id="sec-proyectos" class="card-elevated saas-card p-6 sm:p-7 space-y-5 border-t-4 border-t-cied-orange">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-cied-orange text-cied-ink text-sm font-extrabold flex items-center justify-center shadow-sm">2</span>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">¿Para qué estoy trabajando?</h2>
+                  <p class="text-xs text-cied-muted">Cascada Contrato → Producto → Componente y entregables del ciclo</p>
+                </div>
+              </div>
+              <button type="button" onclick="addProyecto()" class="inline-flex items-center gap-1.5 text-xs font-bold text-cied-tealDark bg-cyan-50 hover:bg-cyan-100 px-3.5 py-2 rounded-xl border border-cyan-200 transition cursor-pointer">
+                <span>+ Agregar Proyecto</span>
+              </button>
+            </div>
 
-  <!-- =====================================================================
-       LÓGICA CORE INTACTA (WEBHOOK, CATÁLOGOS, CASCADA, CÁLCULOS, PAYLOAD)
-       Se conservan las variables globales, firmas de funciones, IDs y fetch.
-       ===================================================================== -->
-<script>
-const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzT_4Vsxy-NlCGjc3_5FJpNf7ZCYamzrgZ1QPzneeHNCQD5Uj1_Olzd5uadCPQDx3Bh4g/exec';
-let catContratos = {};
-@@ -697,14 +634,12 @@ <h3 class="text-xl font-extrabold">Ficha Guía de Actividades</h3>
-catProfesionales = data.profesionales || [];
-catParametros = data.parametros || {};
+            <div id="proyectos-container" class="space-y-6"></div>
+          </section>
 
-        // Profesionales
-const selProf = document.getElementById('nombre');
-selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
-catProfesionales.forEach(p => {
-selProf.innerHTML += `<option value="${p.nombre}" data-area="${p.area}">${p.nombre}</option>`;
-});
+          <section id="sec-capacidad" class="card-elevated saas-card p-6 sm:p-7 space-y-5 border-t-4 border-t-cied-tealDeep">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-cied-tealDeep text-white text-sm font-extrabold flex items-center justify-center shadow-sm">3</span>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">¿Con qué cuento? (Capacidad del ciclo)</h2>
+                  <p class="text-xs text-cied-muted">Cálculo automático según calendario del ciclo (Parametros) y festivos</p>
+                </div>
+              </div>
+              <span id="badge-ocupacion" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                0 % Ocupación
+              </span>
+            </div>
 
-        // Ciclos (del calendario en Parametros)
-const selCiclo = document.getElementById('ciclo');
-selCiclo.innerHTML = '<option value="">Selecciona el ciclo...</option>';
-const ciclos = catParametros.Ciclo || [];
-@@ -714,7 +649,7 @@ <h3 class="text-xl font-extrabold">Ficha Guía de Actividades</h3>
+            <p class="text-xs text-cied-muted leading-relaxed">
+              Los días hábiles y la capacidad se calculan automáticamente según el calendario del ciclo (Parametros) y los festivos.
+            </p>
 
-addProyecto();
-calcularCapacidadCiclo();
-        if (typeof sincronizarUI === 'function') sincronizarUI();
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-cied-surface p-4 rounded-2xl border border-slate-200/80">
+              <div>
+                <label for="dias_habiles" class="block text-xs font-bold text-cied-ink mb-1.5">Días hábiles del ciclo</label>
+                <input type="text" id="dias_habiles" readonly class="field-input text-center" />
+              </div>
+              <div>
+                <label for="capacidad_ciclo" class="block text-xs font-bold text-cied-ink mb-1.5">Capacidad del ciclo (horas)</label>
+                <input type="text" id="capacidad_ciclo" readonly class="field-input text-center" />
+              </div>
+              <div>
+                <label for="horas_plan" class="block text-xs font-bold text-cied-ink mb-1.5">Horas planificadas (A)</label>
+                <input type="text" id="horas_plan" readonly class="field-input text-center" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-semibold text-cied-muted mb-1">
+                <span>Nivel de carga del sprint</span>
+                <span id="leyenda-ocupacion">Óptimo (&lt; 80%)</span>
+              </div>
+              <div id="tanque"><i></i><b></b></div>
+            </div>
+          </section>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2">
+            <p class="text-xs text-cied-muted">
+              Revisa tu resumen en el panel lateral o abre la ficha completa antes de guardar en Excel.
+            </p>
+            <button type="submit" id="btn-revisar" class="w-full sm:w-auto px-8 py-4 bg-cied-orange hover:bg-cied-orangeLight text-cied-ink font-extrabold text-sm sm:text-base rounded-2xl shadow-lg shadow-amber-500/20 hover:shadow-xl hover:-translate-y-0.5 transition-all cursor-pointer">
+              Revisar y Guardar Planeación
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+      <aside class="lg:col-span-4 lg:sticky lg:top-16 space-y-5">
+        <div class="saas-card p-6 space-y-5 border-t-4 border-t-cied-teal">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-cied-teal">Vista en vivo</span>
+              <h3 class="text-lg font-extrabold text-cied-ink">Resumen del Ciclo</h3>
+            </div>
+            <span id="live-badge-ciclo" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-cied-ink">
+              Ciclo —
+            </span>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between py-1 border-b border-slate-100">
+              <span class="text-cied-muted font-medium">Profesional</span>
+              <span id="live-nombre" class="font-bold text-cied-ink text-right truncate max-w-[190px]">Sin seleccionar</span>
+            </div>
+            <div class="flex items-center justify-between py-1 border-b border-slate-100">
+              <span class="text-cied-muted font-medium">Especialidad / Rol</span>
+              <span id="live-esp-rol" class="font-semibold text-cied-ink text-right truncate max-w-[190px]">—</span>
+            </div>
+            <div class="flex items-center justify-between py-1 border-b border-slate-100">
+              <span class="text-cied-muted font-medium">Rango del ciclo</span>
+              <span id="live-fechas" class="font-semibold text-cied-tealDark tabular-nums">—</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center bg-cied-surface p-3 rounded-xl border border-slate-200/70">
+            <div>
+              <div class="text-[10px] uppercase font-bold text-cied-muted">Días hábiles</div>
+              <div id="live-dias" class="text-base font-extrabold text-cied-ink tabular-nums mt-0.5">0</div>
+            </div>
+            <div class="border-x border-slate-200/80 px-1">
+              <div class="text-[10px] uppercase font-bold text-cied-muted">Capacidad</div>
+              <div id="live-cap" class="text-base font-extrabold text-cied-tealDark tabular-nums mt-0.5">0.0 h</div>
+            </div>
+            <div>
+              <div class="text-[10px] uppercase font-bold text-cied-muted">Planificado</div>
+              <div id="live-plan" class="text-base font-extrabold text-cied-ink tabular-nums mt-0.5">0.0 h</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <span class="text-cied-ink">Ocupación actual</span>
+              <span id="live-pct-text" class="tabular-nums text-emerald-700">0 %</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="live-occ-bar" class="h-full w-0 rounded-full bg-emerald-500 transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-cied-ink">Proyectos y Entregables</span>
+              <span id="live-counts" class="text-[11px] font-semibold text-cied-muted">0 proy · 0 ent</span>
+            </div>
+            <div id="live-proyectos-list" class="max-h-56 overflow-y-auto space-y-2 pr-1 text-xs">
+              <div class="text-cied-muted bg-slate-50 border border-dashed border-slate-200 rounded-xl p-3 text-center">
+                Aún no hay entregables registrados con nombre.
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <div id="modalResumen" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-slate-200 overflow-hidden">
+      <div class="no-print p-6 border-b border-slate-200 bg-gradient-to-r from-cied-tealDeep to-cied-teal text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-extrabold">Ficha Guía de Actividades</h3>
+          <p class="text-xs text-cyan-100 mt-0.5">Revisa antes de generar tu PDF y enviar al sistema.</p>
+        </div>
+        <button type="button" onclick="cerrarResumen()" aria-label="Cerrar modal" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div id="resumen-contenido" class="p-6 space-y-4 text-sm overflow-y-auto flex-1"></div>
+
+      <div class="no-print p-5 border-t border-slate-200 flex flex-wrap justify-end gap-3 bg-slate-50">
+        <button type="button" onclick="cerrarResumen()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl transition cursor-pointer">
+          Corregir
+        </button>
+        <button type="button" onclick="window.print()" class="px-6 py-2.5 bg-cied-orange hover:bg-cied-orangeLight text-cied-ink font-extrabold rounded-xl shadow-md transition cursor-pointer">
+          Imprimir / Guardar PDF
+        </button>
+        <button type="button" id="btn-enviar-excel" onclick="confirmarEnvio()" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-cied-tealDeep hover:bg-cied-tealDark text-white font-bold rounded-xl shadow-md transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+          <svg id="spinner-envio" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span id="texto-enviar-excel">Guardar en Excel</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzT_4Vsxy-NlCGjc3_5FJpNf7ZCYamzrgZ1QPzneeHNCQD5Uj1_Olzd5uadCPQDx3Bh4g/exec';
+    let catContratos = {};
+    let catProfesionales = [];
+    let catParametros = {};
+    let contadorProyectos = 0;
+    let datosPlaneacion = {};
+
+    async function cargarCatalogos() {
+      try {
+        const res = await fetch(WEBHOOK_URL);
+        const data = await res.json();
+        if(!data.ok) throw new Error(data.error || 'Error desconocido');
+        catContratos = data.contratos || {};
+        catProfesionales = data.profesionales || [];
+        catParametros = data.parametros || {};
+
+        const selProf = document.getElementById('nombre');
+        selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
+        catProfesionales.forEach(p => {
+          selProf.innerHTML += `<option value="${p.nombre}" data-area="${p.area}">${p.nombre}</option>`;
+        });
+
+        const selCiclo = document.getElementById('ciclo');
+        selCiclo.innerHTML = '<option value="">Selecciona el ciclo...</option>';
+        const ciclos = catParametros.Ciclo || [];
+        ciclos.forEach(c => {
+          selCiclo.innerHTML += `<option value="${c}">Ciclo ${c}</option>`;
+        });
+
+        addProyecto();
+        calcularCapacidadCiclo();
         sincronizarUI();
-} catch (e) {
-console.error(e);
-alert('Error cargando catálogos: ' + e.message);
-@@ -729,7 +664,7 @@ <h3 class="text-xl font-extrabold">Ficha Guía de Actividades</h3>
-if(selEsp.options[i].value === area || selEsp.options[i].text === area){ selEsp.selectedIndex = i; break; }
-}
-}
-      if (typeof sincronizarUI === 'function') sincronizarUI();
-      sincronizarUI();
-}
+      } catch (e) {
+        console.error(e);
+        alert('Error cargando catálogos: ' + e.message);
+      }
+    }
 
-function actualizarFechasCiclo() {
-@@ -739,18 +674,17 @@ <h3 class="text-xl font-extrabold">Ficha Guía de Actividades</h3>
-if(inicio) document.getElementById('del').value = inicio.split('T')[0];
-if(fin) document.getElementById('al').value = fin.split('T')[0];
-calcularCapacidadCiclo();
-      if (typeof sincronizarUI === 'function') sincronizarUI();
+    function actualizarArea(sel) {
+      const area = sel.options[sel.selectedIndex].getAttribute('data-area');
+      if(area) {
+        const selEsp = document.getElementById('especialidad');
+        for(let i=0; i<selEsp.options.length; i++){
+          if(selEsp.options[i].value === area || selEsp.options[i].text === area){ selEsp.selectedIndex = i; break; }
+        }
+      }
       sincronizarUI();
-}
+    }
 
-function calcularCapacidadCiclo() {
-const inicio = document.getElementById('del').value;
-const fin = document.getElementById('al').value;
-if(!inicio || !fin) {
-        if (typeof aplicarEstilosCapacidad === 'function') aplicarEstilosCapacidad(0, 0, 0);
+    function actualizarFechasCiclo() {
+      const ciclo = document.getElementById('ciclo').value;
+      const inicio = (catParametros.Inicio || [])[parseInt(ciclo, 10) - 1];
+      const fin = (catParametros.Fin || [])[parseInt(ciclo, 10) - 1];
+      const delInput = document.getElementById('del');
+      const alInput = document.getElementById('al');
+      if(inicio && !delInput.value) delInput.value = inicio.split('T')[0];
+      if(fin && !alInput.value) alInput.value = fin.split('T')[0];
+      calcularCapacidadCiclo();
+      sincronizarUI();
+    }
+
+    function calcularCapacidadCiclo() {
+      const inicio = document.getElementById('del').value;
+      const fin = document.getElementById('al').value;
+      if(!inicio || !fin) {
         aplicarEstilosCapacidad(0, 0, 0, 0);
-return;
-}
+        return;
+      }
 
-      // Días hábiles = días entre inicio y fin (excluyendo fines de semana y festivos)
-const d1 = new Date(inicio), d2 = new Date(fin);
-const festivos = (catParametros.Festivos || []).map(f => f.split('T')[0]);
-let dias = 0;
-@@ -765,22 +699,72 @@ <h3 class="text-xl font-extrabold">Ficha Guía de Actividades</h3>
-document.getElementById('dias_habiles').value = dias;
-document.getElementById('capacidad_ciclo').value = capacidad.toFixed(1) + ' h';
+      const d1 = new Date(inicio), d2 = new Date(fin);
+      const festivos = (catParametros.Festivos || []).map(f => f.split('T')[0]);
+      let dias = 0;
+      for(let d = new Date(d1); d <= d2; d.setDate(d.getDate() + 1)) {
+        const ymd = d.toISOString().split('T')[0];
+        const dow = d.getDay();
+        if(dow !== 0 && dow !== 6 && !festivos.includes(ymd)) dias++;
+      }
+      const horasPorDia = parseFloat((catParametros.Valor || ['8.4'])[0]) || 8.4;
+      const capacidad = dias * horasPorDia;
 
-      // Horas planificadas (suma de puntos de entregables × 8.4)
-let planificadas = 0;
-document.querySelectorAll('.ent-puntos').forEach(inp => {
-planificadas += (parseFloat(inp.value) || 0) * horasPorDia;
-});
-document.getElementById('horas_plan').value = planificadas.toFixed(1) + ' h';
+      document.getElementById('dias_habiles').value = dias;
+      document.getElementById('capacidad_ciclo').value = capacidad.toFixed(1) + ' h';
 
-      // Tanque
-const pct = capacidad > 0 ? Math.min(100, Math.round((planificadas / capacidad) * 100)) : 0;
-const pctReal = capacidad > 0 ? Math.round((planificadas / capacidad) * 100) : 0;
-document.querySelector('#tanque i').style.width = pct + '%';
-document.querySelector('#tanque b').textContent = 'Ocupación del ciclo: ' + pct + ' %';
+      let planificadas = 0;
+      document.querySelectorAll('.ent-puntos').forEach(inp => {
+        planificadas += (parseFloat(inp.value) || 0) * horasPorDia;
+      });
+      document.getElementById('horas_plan').value = planificadas.toFixed(1) + ' h';
 
-      if (typeof aplicarEstilosCapacidad === 'function') {
-        aplicarEstilosCapacidad(pctReal, capacidad, planificadas, dias);
+      const pct = capacidad > 0 ? Math.min(100, Math.round((planificadas / capacidad) * 100)) : 0;
+      const pctReal = capacidad > 0 ? Math.round((planificadas / capacidad) * 100) : 0;
+      document.querySelector('#tanque i').style.width = pct + '%';
+      document.querySelector('#tanque b').textContent = 'Ocupación del ciclo: ' + pct + ' %';
+
       aplicarEstilosCapacidad(pctReal, capacidad, planificadas, dias);
     }
 
@@ -410,7 +747,7 @@ document.querySelector('#tanque b').textContent = 'Ocupación del ciclo: ' + pct
       if (badge) {
         badge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${badgeClass}`;
         badge.textContent = `${pctReal} % Ocupación`;
-}
+      }
       if (leyenda) leyenda.textContent = textoLeyenda;
 
       if (livePctText) {
@@ -428,84 +765,134 @@ document.querySelector('#tanque b').textContent = 'Ocupación del ciclo: ' + pct
       if (dEl) dEl.textContent = dias ?? 0;
       if (cEl) cEl.textContent = capacidad ? `${capacidad.toFixed(1)} h` : '0.0 h';
       if (pEl) pEl.textContent = `${(planificadas || 0).toFixed(1)} h`;
-}
+    }
 
-function addProyecto() {
-@@ -792,7 +776,7 @@ <h3 class="text-xl font-extrabold">Ficha Guía de Actividades</h3>
-let optionsContratos = '<option value="">Selecciona contrato...</option>';
-for (let c in catContratos) optionsContratos += `<option value="${c}">${c}</option>`;
-div.innerHTML = `
-        <button type="button" onclick="animarRemocion(this.closest('.proyecto-card'), () => { if (typeof sincronizarUI === 'function') sincronizarUI(); })" title="Eliminar proyecto" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center border border-rose-200 transition cursor-pointer">✕</button>
+    function addProyecto() {
+      contadorProyectos++;
+      const container = document.getElementById('proyectos-container');
+      const div = document.createElement('div');
+      div.className = 'proyecto-card anim-enter bg-amber-50/40 border border-amber-300/80 rounded-2xl p-4 sm:p-5 relative space-y-4 shadow-xs';
+      div.setAttribute('data-proyecto', contadorProyectos);
+      let optionsContratos = '<option value="">Selecciona contrato...</option>';
+      for (let c in catContratos) optionsContratos += `<option value="${c}">${c}</option>`;
+      div.innerHTML = `
         <button type="button" onclick="animarRemocion(this.closest('.proyecto-card'))" title="Eliminar proyecto" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center border border-rose-200 transition cursor-pointer">✕</button>
-       <div class="flex items-center gap-3 mb-1 pr-8">
-         <span class="bg-cied-orange text-cied-ink text-xs font-extrabold px-3 py-1 rounded-full">Proyecto ${contadorProyectos}</span>
-       </div>
-@@ -825,7 +809,7 @@ <h4 class="text-xs font-extrabold text-cied-tealDark uppercase tracking-wide bor
-     `;
-container.appendChild(div);
-addEntregable(div.querySelector('.bg-white button'));
-      if (typeof sincronizarUI === 'function') sincronizarUI();
+        <div class="flex items-center gap-3 mb-1 pr-8">
+          <span class="bg-cied-orange text-cied-ink text-xs font-extrabold px-3 py-1 rounded-full">Proyecto ${contadorProyectos}</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-2">
+          <div data-field-wrap>
+            <label class="block text-xs font-bold text-cied-ink mb-1">Contrato *</label>
+            <select class="proy-contrato field-input bg-white" required onchange="actualizarProductos(this)">${optionsContratos}</select>
+            <p class="field-error-msg">Selecciona un contrato.</p>
+          </div>
+          <div data-field-wrap>
+            <label class="block text-xs font-bold text-cied-ink mb-1">Producto *</label>
+            <select class="proy-producto field-input bg-white" required onchange="actualizarComponentes(this)"><option value="">Selecciona contrato primero...</option></select>
+            <p class="field-error-msg">Selecciona un producto.</p>
+          </div>
+          <div data-field-wrap>
+            <label class="block text-xs font-bold text-cied-ink mb-1">Componente *</label>
+            <select class="proy-componente field-input bg-white" required><option value="">Selecciona producto primero...</option></select>
+            <p class="field-error-msg">Selecciona un componente.</p>
+          </div>
+        </div>
+        <div class="componentes-extras space-y-4"></div>
+        <div class="bg-white border border-slate-200/90 rounded-xl p-4 space-y-3">
+          <h4 class="text-xs font-extrabold text-cied-tealDark uppercase tracking-wide border-b border-slate-100 pb-2">Entregables del Componente Principal</h4>
+          <div class="entregables-container space-y-2.5"></div>
+          <button type="button" onclick="addEntregable(this)" class="inline-flex items-center gap-1 text-xs font-bold text-cied-tealDark hover:text-cied-teal pt-1 cursor-pointer">+ Agregar otro entregable</button>
+        </div>
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="addComponenteExtra(this)" class="text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3.5 py-2 rounded-xl border border-emerald-200 transition cursor-pointer">+ Agregar otro componente</button>
+        </div>
+      `;
+      container.appendChild(div);
+      addEntregable(div.querySelector('.bg-white button'));
       sincronizarUI();
-}
+    }
 
-function actualizarProductos(selContrato) {
-@@ -837,7 +821,7 @@ <h4 class="text-xs font-extrabold text-cied-tealDark uppercase tracking-wide bor
-}
-const selComp = card.querySelector('.proy-componente');
-if (selComp) selComp.innerHTML = '<option value="">Selecciona producto primero...</option>';
-      if (typeof sincronizarUI === 'function') sincronizarUI();
+    function actualizarProductos(selContrato) {
+      const card = selContrato.closest('.proyecto-card');
+      const selProd = card.querySelector('.proy-producto');
+      selProd.innerHTML = '<option value="">Selecciona producto...</option>';
+      if(catContratos[selContrato.value]) {
+        for(let prod in catContratos[selContrato.value]) selProd.innerHTML += `<option value="${prod}">${prod}</option>`;
+      }
+      const selComp = card.querySelector('.proy-componente');
+      if (selComp) selComp.innerHTML = '<option value="">Selecciona producto primero...</option>';
       sincronizarUI();
-}
+    }
 
-function actualizarComponentes(selProducto) {
-@@ -849,15 +833,15 @@ <h4 class="text-xs font-extrabold text-cied-tealDark uppercase tracking-wide bor
-if(catContratos[contrato] && catContratos[contrato][producto]) {
-catContratos[contrato][producto].forEach(comp => { selComp.innerHTML += `<option value="${comp}">${comp}</option>`; });
-}
-      if (typeof sincronizarUI === 'function') sincronizarUI();
+    function actualizarComponentes(selProducto) {
+      const card = selProducto.closest('.proyecto-card');
+      const selComp = card.querySelector('.proy-componente');
+      const contrato = card.querySelector('.proy-contrato').value;
+      const producto = selProducto.value;
+      selComp.innerHTML = '<option value="">Selecciona componente...</option>';
+      if(catContratos[contrato] && catContratos[contrato][producto]) {
+        catContratos[contrato][producto].forEach(comp => { selComp.innerHTML += `<option value="${comp}">${comp}</option>`; });
+      }
       sincronizarUI();
-}
+    }
 
-function addEntregable(btn) {
-const contenedor = btn.closest('.bg-white').querySelector('.entregables-container');
-const div = document.createElement('div');
-div.className = 'entregable-row anim-enter grid grid-cols-1 md:grid-cols-4 gap-2.5 bg-cied-surface p-3 rounded-xl border-l-4 border-l-cied-teal border border-slate-200/70 relative items-start';
-div.innerHTML = `
-        <button type="button" onclick="animarRemocion(this.parentElement, () => { calcularCapacidadCiclo(); if (typeof sincronizarUI === 'function') sincronizarUI(); })" title="Eliminar entregable" class="absolute -top-2 -right-2 bg-rose-500 hover:bg-rose-600 text-white rounded-full w-5 h-5 text-[10px] font-bold flex items-center justify-center shadow-xs transition cursor-pointer">✕</button>
+    function addEntregable(btn) {
+      const contenedor = btn.closest('.bg-white').querySelector('.entregables-container');
+      const div = document.createElement('div');
+      div.className = 'entregable-row anim-enter grid grid-cols-1 md:grid-cols-4 gap-2.5 bg-cied-surface p-3 rounded-xl border-l-4 border-l-cied-teal border border-slate-200/70 relative items-start';
+      div.innerHTML = `
         <button type="button" onclick="animarRemocion(this.parentElement)" title="Eliminar entregable" class="absolute -top-2 -right-2 bg-rose-500 hover:bg-rose-600 text-white rounded-full w-5 h-5 text-[10px] font-bold flex items-center justify-center shadow-xs transition cursor-pointer">✕</button>
-       <div data-field-wrap>
-         <input type="text" class="ent-nombre field-input py-1.5 px-2.5 text-xs bg-white" placeholder="Nombre del entregable" required />
-         <p class="field-error-msg">Requerido.</p>
-@@ -876,13 +860,13 @@ <h4 class="text-xs font-extrabold text-cied-tealDark uppercase tracking-wide bor
-           <p class="field-error-msg">Fecha req.</p>
-         </div>
-         <div data-field-wrap>
-            <input type="number" class="ent-puntos field-input py-1.5 px-2 text-xs bg-white" placeholder="Puntos" min="0" step="0.5" oninput="calcularCapacidadCiclo()" />
+        <div data-field-wrap>
+          <input type="text" class="ent-nombre field-input py-1.5 px-2.5 text-xs bg-white" placeholder="Nombre del entregable" required />
+          <p class="field-error-msg">Requerido.</p>
+        </div>
+        <div data-field-wrap>
+          <input type="text" class="ent-sirve field-input py-1.5 px-2.5 text-xs bg-white" placeholder="¿Quién lo usa?" required />
+          <p class="field-error-msg">Requerido.</p>
+        </div>
+        <div data-field-wrap>
+          <input type="text" class="ent-criterio field-input py-1.5 px-2.5 text-xs bg-white" placeholder="¿Cuándo está terminado?" required />
+          <p class="field-error-msg">Requerido.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <div data-field-wrap>
+            <input type="date" class="ent-fecha field-input py-1.5 px-2 text-xs bg-white" required />
+            <p class="field-error-msg">Fecha req.</p>
+          </div>
+          <div data-field-wrap>
             <input type="number" class="ent-puntos field-input py-1.5 px-2 text-xs bg-white" placeholder="Puntos" min="0" step="0.5" oninput="calcularCapacidadCiclo(); sincronizarUI();" />
-           <p class="field-error-msg">Inválido.</p>
-         </div>
-       </div>
-     `;
-contenedor.appendChild(div);
-      if (typeof sincronizarUI === 'function') sincronizarUI();
+            <p class="field-error-msg">Inválido.</p>
+          </div>
+        </div>
+      `;
+      contenedor.appendChild(div);
       sincronizarUI();
-}
+    }
 
-function addComponenteExtra(btn) {
-@@ -892,7 +876,7 @@ <h4 class="text-xs font-extrabold text-cied-tealDark uppercase tracking-wide bor
-const div = document.createElement('div');
-div.className = 'componente-extra anim-enter bg-white border border-emerald-200/90 rounded-xl p-4 space-y-3 relative shadow-2xs';
-div.innerHTML = `
-        <button type="button" onclick="animarRemocion(this.parentElement, () => { calcularCapacidadCiclo(); if (typeof sincronizarUI === 'function') sincronizarUI(); })" title="Eliminar componente adicional" class="absolute top-3 right-3 w-6 h-6 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center cursor-pointer">✕</button>
+    function addComponenteExtra(btn) {
+      if (!confirm('¿Deseas agregar otro componente a este proyecto?')) return;
+      const card = btn.closest('.proyecto-card');
+      const container = card.querySelector('.componentes-extras');
+      const div = document.createElement('div');
+      div.className = 'componente-extra anim-enter bg-white border border-emerald-200/90 rounded-xl p-4 space-y-3 relative shadow-2xs';
+      div.innerHTML = `
         <button type="button" onclick="animarRemocion(this.parentElement)" title="Eliminar componente adicional" class="absolute top-3 right-3 w-6 h-6 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center cursor-pointer">✕</button>
-       <div data-field-wrap>
-         <label class="block text-xs font-bold text-cied-ink mb-1">Componente Adicional *</label>
-         <select class="comp-extra-select field-input bg-white" required><option value="">Selecciona componente...</option></select>
-@@ -909,12 +893,52 @@ <h4 class="text-xs font-extrabold text-cied-tealDark uppercase tracking-wide bor
-}
-container.appendChild(div);
-addEntregable(div.querySelector('button'));
-      if (typeof sincronizarUI === 'function') sincronizarUI();
+        <div data-field-wrap>
+          <label class="block text-xs font-bold text-cied-ink mb-1">Componente Adicional *</label>
+          <select class="comp-extra-select field-input bg-white" required><option value="">Selecciona componente...</option></select>
+          <p class="field-error-msg">Selecciona el componente adicional.</p>
+        </div>
+        <div class="entregables-container space-y-2.5"></div>
+        <button type="button" onclick="addEntregable(this)" class="inline-flex items-center gap-1 text-xs font-bold text-cied-tealDark hover:text-cied-teal pt-1 cursor-pointer">+ Agregar otro entregable</button>
+      `;
+      const contrato = card.querySelector('.proy-contrato').value;
+      const producto = card.querySelector('.proy-producto').value;
+      const selExtra = div.querySelector('.comp-extra-select');
+      if(catContratos[contrato] && catContratos[contrato][producto]) {
+        catContratos[contrato][producto].forEach(c => { selExtra.innerHTML += `<option value="${c}">${c}</option>`; });
+      }
+      container.appendChild(div);
+      addEntregable(div.querySelector('button'));
       sincronizarUI();
     }
 
@@ -547,198 +934,160 @@ addEntregable(div.querySelector('button'));
         if (!validarCampo(campo)) todoValido = false;
       });
       return todoValido;
-}
+    }
 
-function abrirResumen(e) {
-e.preventDefault();
-      if (typeof validarFormularioCompleto === 'function' && !validarFormularioCompleto()) {
+    function abrirResumen(e) {
+      e.preventDefault();
       if (!validarFormularioCompleto()) {
-const primerInvalido = document.querySelector('#form-planeacion .is-invalid');
-if (primerInvalido) {
-primerInvalido.scrollIntoView({ behavior: 'smooth', block: 'center' });
-@@ -1037,161 +1061,25 @@ <h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bot
-});
-}
-
-    window.onload = cargarCatalogos;
-  </script>
-
-  <!-- =====================================================================
-       MEJORAS DE INTERACTIVIDAD VISUAL (STEPPER, VALIDACIÓN EN VIVO,
-       SEMÁFORO DE CAPACIDAD Y PANEL DE RESUMEN STICKY EN TIEMPO REAL)
-       ===================================================================== -->
-  <script>
-     <script>
-    function animarRemocion(el, despues) {
-      if (!el) return;
-      el.classList.add('anim-removing');
-      setTimeout(() => {
-        el.remove();
-        if (typeof despues === 'function') despues();
-        if (typeof sincronizarUI === 'function') sincronizarUI();
-      }, 200);
-    }
-
-    function validarCampo(campo) {
-      if (!campo || campo.disabled || campo.readOnly) return true;
-      const esRequerido = campo.hasAttribute('required');
-      const valor = (campo.value || '').trim();
-      let valido = true;
-
-      if (esRequerido && !valor) {
-        valido = false;
-      } else if (campo.type === 'number' && valor !== '') {
-        const num = parseFloat(valor);
-        const min = campo.hasAttribute('min') ? parseFloat(campo.getAttribute('min')) : -Infinity;
-        if (isNaN(num) || num < min) valido = false;
+        const primerInvalido = document.querySelector('#form-planeacion .is-invalid');
+        if (primerInvalido) {
+          primerInvalido.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          primerInvalido.focus();
+        }
+        return;
       }
 
-      campo.classList.toggle('is-invalid', !valido);
-      const wrap = campo.closest('[data-field-wrap]');
-      if (wrap) {
-        const errEl = wrap.querySelector('.field-error-msg');
-        if (errEl) errEl.classList.toggle('visible', !valido);
-      }
-      return valido;
-    }
+      const proyectos = [];
+      document.querySelectorAll('.proyecto-card').forEach(blk => {
+        const contrato = blk.querySelector('.proy-contrato').value;
+        const producto = blk.querySelector('.proy-producto').value;
+        const compPrincipal = blk.querySelector('.proy-componente').value;
+        const entregablesPrincipal = [];
+        blk.querySelector('.bg-white .entregables-container').querySelectorAll('.entregable-row').forEach(row => {
+          const nom = row.querySelector('.ent-nombre').value;
+          if(nom) entregablesPrincipal.push({
+            nombre: nom,
+            sirve: row.querySelector('.ent-sirve').value,
+            criterio: row.querySelector('.ent-criterio').value,
+            fecha: row.querySelector('.ent-fecha').value,
+            puntos: parseFloat(row.querySelector('.ent-puntos').value) || 0
+          });
+        });
+        if(compPrincipal && entregablesPrincipal.length > 0) proyectos.push({ contrato, producto, componente: compPrincipal, entregables: entregablesPrincipal });
 
-    function validarFormularioCompleto() {
-      const form = document.getElementById('form-planeacion');
-      if (!form) return true;
-      let todoValido = true;
-      form.querySelectorAll('input[required], select[required], textarea[required], input[type="number"]').forEach(campo => {
-        if (!validarCampo(campo)) todoValido = false;
+        blk.querySelectorAll('.componente-extra').forEach(compBlock => {
+          const compExtra = compBlock.querySelector('.comp-extra-select').value;
+          const entregablesExtra = [];
+          compBlock.querySelectorAll('.entregable-row').forEach(row => {
+            const nom = row.querySelector('.ent-nombre').value;
+            if(nom) entregablesExtra.push({
+              nombre: nom,
+              sirve: row.querySelector('.ent-sirve').value,
+              criterio: row.querySelector('.ent-criterio').value,
+              fecha: row.querySelector('.ent-fecha').value,
+              puntos: parseFloat(row.querySelector('.ent-puntos').value) || 0
+            });
+          });
+          if(compExtra && entregablesExtra.length > 0) proyectos.push({ contrato, producto, componente: compExtra, entregables: entregablesExtra });
+        });
       });
-      return todoValido;
+
+      if(proyectos.length === 0) return alert("Debes agregar al menos un proyecto con un entregable.");
+
+      datosPlaneacion = {
+        nombre: document.getElementById('nombre').value,
+        ciclo: document.getElementById('ciclo').value,
+        fecha_inicio: document.getElementById('del').value,
+        fecha_fin: document.getElementById('al').value,
+        fecha_plan: document.getElementById('fecha_plan').value,
+        especialidad: document.getElementById('especialidad').value,
+        rol: document.getElementById('rol').value,
+        proyectos: proyectos,
+        dias_habiles: document.getElementById('dias_habiles').value,
+        capacidad_total: document.getElementById('capacidad_ciclo').value
+      };
+
+      const horasPorDia = 8.4;
+      let totalPuntos = 0;
+      let totalHorasPlan = 0;
+      proyectos.forEach(p => {
+        p.entregables.forEach(e => {
+          totalPuntos += e.puntos;
+          totalHorasPlan += e.puntos * horasPorDia;
+        });
+      });
+
+      const capacidad = parseFloat(datosPlaneacion.capacidad_total.replace(' h', '')) || 0;
+      const pctOcupacion = capacidad > 0 ? Math.round((totalHorasPlan / capacidad) * 100) : 0;
+
+      let html = `
+        <div style="border-bottom:2px solid #14879a;padding-bottom:10px;margin-bottom:15px">
+          <h1 style="color:#14879a;font-size:18px;margin:0;font-weight:bold">CIED Ingeniería S.A.S.</h1>
+          <p style="font-size:12px;color:#666;margin:4px 0 0 0">Ficha Guía de Actividades · Formato CC-F01</p>
+        </div>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:12px">
+          <tr><td style="padding:4px 0;width:180px"><strong>Profesional:</strong></td><td>${datosPlaneacion.nombre}</td></tr>
+          <tr><td><strong>Ciclo:</strong></td><td>${datosPlaneacion.ciclo}</td></tr>
+          <tr><td><strong>Especialidad:</strong></td><td>${datosPlaneacion.especialidad}</td></tr>
+          <tr><td><strong>Rol:</strong></td><td>${datosPlaneacion.rol}</td></tr>
+          <tr><td><strong>Fecha de planificación:</strong></td><td>${datosPlaneacion.fecha_plan}</td></tr>
+          <tr><td><strong>Fechas del ciclo:</strong></td><td>Del ${datosPlaneacion.fecha_inicio} al ${datosPlaneacion.fecha_fin}</td></tr>
+          <tr><td><strong>Capacidad:</strong></td><td>${datosPlaneacion.dias_habiles} días hábiles. <strong>Total: ${datosPlaneacion.capacidad_total}</strong></td></tr>
+          <tr><td><strong>Horas planificadas:</strong></td><td>${totalHorasPlan.toFixed(1)} h (${totalPuntos} pts)</td></tr>
+          <tr><td><strong>% de ocupación:</strong></td><td>${pctOcupacion} %</td></tr>
+        </table>
+        <h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px">Actividades y Entregables</h2>
+      `;
+
+      proyectos.forEach(p => {
+        html += `<div style="margin-bottom:15px;border-left:3px solid #f29f05;padding-left:10px">
+          <p style="margin:0;font-size:13px"><strong>${p.contrato}</strong></p>
+          <p style="margin:2px 0;font-size:12px">Producto: ${p.producto} | Componente: ${p.componente}</p>
+          <ul style="margin-top:5px;padding-left:20px;font-size:12px">`;
+        p.entregables.forEach(e => {
+          html += `<li style="margin-bottom:5px">
+            <strong>${e.nombre}</strong> (${e.puntos} pts = ${(e.puntos * 8.4).toFixed(1)} h)<br>
+            <span style="color:#444">👤 Usa: ${e.sirve} | ✔️ Criterio: ${e.criterio} | 📅 Fecha: ${e.fecha}</span>
+          </li>`;
+        });
+        html += `</ul></div>`;
+      });
+
+      document.getElementById('resumen-contenido').innerHTML = html;
+      document.getElementById('modalResumen').classList.remove('hidden');
     }
 
-    function aplicarEstilosCapacidad(pctReal, capacidad, planificadas, dias) {
-      const tanque = document.getElementById('tanque');
-      const badge = document.getElementById('badge-ocupacion');
-      const leyenda = document.getElementById('leyenda-ocupacion');
-      const livePctText = document.getElementById('live-pct-text');
-      const liveOccBar = document.getElementById('live-occ-bar');
+    function cerrarResumen() { document.getElementById('modalResumen').classList.add('hidden'); }
 
-      if (tanque) {
-        tanque.classList.remove('occ-warn', 'occ-over', 'occ-good-dark');
-        if (pctReal > 100) {
-          tanque.classList.add('occ-over');
-        } else if (pctReal >= 80) {
-          tanque.classList.add('occ-warn');
-        } else if (pctReal >= 35) {
-          tanque.classList.add('occ-good-dark');
-    let sincronizando = false;
-    function sincronizarUI() {
-      if (sincronizando) return;
-      sincronizando = true;
-      try {
-        const form = document.getElementById('form-planeacion');
-        let pct = 0;
-        if (form) {
-          const f = [...form.querySelectorAll('[required]')];
-          pct = f.length ? Math.round(f.filter(e => e.value).length / f.length * 100) : 0;
-          const agua = document.getElementById('agua');
-          const pctEl = document.getElementById('pct');
-          if (agua) agua.style.width = pct + '%';
-          if (pctEl) pctEl.textContent = pct + ' %';
-}
-      }
+    function confirmarEnvio() {
+      const btnEnviar = document.getElementById('btn-enviar-excel');
+      const spinner = document.getElementById('spinner-envio');
+      const textoBtn = document.getElementById('texto-enviar-excel');
+      if (btnEnviar) btnEnviar.disabled = true;
+      if (spinner) spinner.classList.remove('hidden');
+      if (textoBtn) textoBtn.textContent = 'Enviando...';
 
-      let colorClass = 'text-emerald-700';
-      let badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      let barClass = 'bg-emerald-500';
-      let textoLeyenda = 'Óptimo (< 80%)';
+      const restaurarBoton = () => {
+        if (btnEnviar) btnEnviar.disabled = false;
+        if (spinner) spinner.classList.add('hidden');
+        if (textoBtn) textoBtn.textContent = 'Guardar en Excel';
+      };
 
-      if (pctReal > 100) {
-        colorClass = 'text-rose-600';
-        badgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
-        barClass = 'bg-rose-500';
-        textoLeyenda = 'Sobrecarga (> 100%)';
-      } else if (pctReal >= 80) {
-        colorClass = 'text-amber-700';
-        badgeClass = 'bg-amber-50 text-amber-800 border-amber-300';
-        barClass = 'bg-amber-500';
-        textoLeyenda = 'Alta carga (80–100%)';
-      }
-
-      if (badge) {
-        badge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${badgeClass}`;
-        badge.textContent = `${pctReal} % Ocupación`;
-      }
-      if (leyenda) leyenda.textContent = textoLeyenda;
-
-      if (livePctText) {
-        livePctText.className = `tabular-nums font-extrabold ${colorClass}`;
-        livePctText.textContent = `${pctReal} %`;
-      }
-      if (liveOccBar) {
-        liveOccBar.className = `h-full rounded-full transition-all duration-300 ${barClass}`;
-        liveOccBar.style.width = `${Math.min(100, Math.max(0, pctReal))}%`;
-      }
-
-      const dEl = document.getElementById('live-dias');
-      const cEl = document.getElementById('live-cap');
-      const pEl = document.getElementById('live-plan');
-      if (dEl) dEl.textContent = dias ?? (document.getElementById('dias_habiles')?.value || '0');
-      if (cEl) cEl.textContent = capacidad ? `${capacidad.toFixed(1)} h` : (document.getElementById('capacidad_ciclo')?.value || '0.0 h');
-      if (pEl) pEl.textContent = `${(planificadas || 0).toFixed(1)} h`;
+      fetch(WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ etapa: 'Planeacion', record: datosPlaneacion })
+      })
+      .then(res => res.json())
+      .then(data => {
+        restaurarBoton();
+        if(data.ok) {
+          alert('¡Planeación guardada exitosamente en Excel!');
+          document.getElementById('modalResumen').classList.add('hidden');
+          document.getElementById('form-planeacion').reset();
+          document.getElementById('proyectos-container').innerHTML = '';
+          contadorProyectos = 0;
+          cargarCatalogos();
+        } else {
+          alert('Error: ' + data.error);
+        }
+      })
+      .catch(err => {
+        restaurarBoton();
+        alert('Error de conexión.');
+      });
     }
-
-    function actualizarStepper(pctAvance) {
-      const s1 = document.getElementById('stepper-1');
-      const s2 = document.getElementById('stepper-2');
-      const s3 = document.getElementById('stepper-3');
-      const st1 = document.getElementById('stepper-1-status');
-      const st2 = document.getElementById('stepper-2-status');
-      const st3 = document.getElementById('stepper-3-status');
-
-      const nombreOk = !!document.getElementById('nombre')?.value;
-      const cicloOk = !!document.getElementById('ciclo')?.value;
-      const espOk = !!document.getElementById('especialidad')?.value;
-      const step1Done = nombreOk && cicloOk && espOk;
-
-      const entregablesConNombre = [...document.querySelectorAll('.ent-nombre')].filter(i => i.value.trim()).length;
-      const step2Done = entregablesConNombre > 0;
-      const step3Done = pctAvance >= 95;
-
-      [s1, s2, s3].forEach(el => el && el.classList.remove('is-active', 'is-completed'));
-
-      if (step1Done) {
-        s1?.classList.add('is-completed');
-        if (st1) st1.textContent = 'Completado';
-      } else {
-        s1?.classList.add('is-active');
-        if (st1) st1.textContent = 'En curso';
-      }
-
-      if (step2Done) {
-        s2?.classList.add('is-completed');
-        if (st2) st2.textContent = `${entregablesConNombre} entregable(s)`;
-      } else if (step1Done) {
-        s2?.classList.add('is-active');
-        if (st2) st2.textContent = 'En curso';
-      } else {
-        if (st2) st2.textContent = 'Pendiente';
-      }
-
-      if (step3Done) {
-        s3?.classList.add('is-completed');
-        if (st3) st3.textContent = 'Listo para revisar';
-      } else if (step2Done) {
-        s3?.classList.add('is-active');
-        if (st3) st3.textContent = 'Revisar carga';
-      } else {
-        if (st3) st3.textContent = 'Pendiente';
-        actualizarResumenSticky();
-        actualizarStepper(pct);
-      } finally {
-        sincronizando = false;
-}
-}
-
-@@ -1252,38 +1140,47 @@ <h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bot
-}
-}
 
     let sincronizando = false;
     function sincronizarUI() {
@@ -760,6 +1109,65 @@ primerInvalido.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } finally {
         sincronizando = false;
       }
+    }
+
+    function actualizarResumenSticky() {
+      const nombre = document.getElementById('nombre')?.value || 'Sin seleccionar';
+      const ciclo = document.getElementById('ciclo')?.value;
+      const esp = document.getElementById('especialidad')?.value || '—';
+      const rol = document.getElementById('rol')?.value || '—';
+      const del = document.getElementById('del')?.value;
+      const al = document.getElementById('al')?.value;
+
+      const elNombre = document.getElementById('live-nombre');
+      const elCiclo = document.getElementById('live-badge-ciclo');
+      const elEspRol = document.getElementById('live-esp-rol');
+      const elFechas = document.getElementById('live-fechas');
+      const elCounts = document.getElementById('live-counts');
+      const elLista = document.getElementById('live-proyectos-list');
+
+      if (elNombre) elNombre.textContent = nombre;
+      if (elCiclo) elCiclo.textContent = ciclo ? `Ciclo ${ciclo}` : 'Ciclo —';
+      if (elEspRol) elEspRol.textContent = esp !== '—' ? `${esp} · ${rol}` : rol;
+      if (elFechas) elFechas.textContent = (del && al) ? `${del} → ${al}` : '—';
+
+      const cards = [...document.querySelectorAll('.proyecto-card')];
+      let totalEntregables = 0;
+      let itemsHtml = '';
+
+      cards.forEach((card, idx) => {
+        const contrato = card.querySelector('.proy-contrato')?.value || `Proyecto ${idx + 1}`;
+        const producto = card.querySelector('.proy-producto')?.value || '';
+        const ents = [...card.querySelectorAll('.entregable-row')].map(r => ({
+          nom: r.querySelector('.ent-nombre')?.value.trim() || '',
+          pts: parseFloat(r.querySelector('.ent-puntos')?.value) || 0
+        })).filter(x => x.nom);
+
+        totalEntregables += ents.length;
+        const ptsSum = ents.reduce((acc, cur) => acc + cur.pts, 0);
+
+        itemsHtml += `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="font-bold text-cied-ink truncate">${contrato}</div>
+            ${producto ? `<div class="text-[11px] text-cied-tealDark font-medium truncate">${producto}</div>` : ''}
+            <div class="flex items-center justify-between text-[11px] text-cied-muted mt-1">
+              <span>${ents.length} entregable(s)</span>
+              <span class="font-bold text-cied-ink tabular-nums">${ptsSum} pts</span>
+            </div>
+          </div>
+        `;
+      });
+
+      if (elCounts) elCounts.textContent = `${cards.length} proy · ${totalEntregables} ent`;
+      if (elLista) {
+        elLista.innerHTML = itemsHtml || `
+          <div class="text-cied-muted bg-slate-50 border border-dashed border-slate-200 rounded-xl p-3 text-center">
+            Sin proyectos activos.
+          </div>
+        `;
+      }
+    }
+
     function actualizarStepper(pctAvance) {
       const s1 = document.getElementById('stepper-1');
       const s2 = document.getElementById('stepper-2');
@@ -789,32 +1197,37 @@ primerInvalido.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (step3Done) { s3?.classList.add('is-completed'); if (st3) st3.textContent = 'Listo para revisar'; }
       else if (step2Done) { s3?.classList.add('is-active'); if (st3) st3.textContent = 'Revisar carga'; }
       else { if (st3) st3.textContent = 'Pendiente'; }
-}
+    }
 
-    (() => {
     document.addEventListener('DOMContentLoaded', () => {
-const form = document.getElementById('form-planeacion');
-if (!form) return;
+      const form = document.getElementById('form-planeacion');
+      if (!form) return;
 
-['input', 'change'].forEach(t => {
-form.addEventListener(t, (ev) => {
-if (ev.target && ev.target.matches('input, select, textarea')) {
-validarCampo(ev.target);
+      ['input', 'change'].forEach(t => {
+        form.addEventListener(t, (ev) => {
+          if (ev.target && ev.target.matches('input, select, textarea')) {
+            validarCampo(ev.target);
             sincronizarUI();
-}
-          sincronizarUI();
-});
-});
+          }
+        });
+      });
 
-@@ -1300,9 +1197,9 @@ <h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bot
-sincronizarUI();
-});
-});
+      form.addEventListener('blur', (ev) => {
+        if (ev.target && ev.target.matches('input[required], select[required], textarea[required], input[type="number"]')) {
+          validarCampo(ev.target);
+        }
+      }, true);
+
+      form.addEventListener('reset', () => {
+        setTimeout(() => {
+          form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+          form.querySelectorAll('.field-error-msg.visible').forEach(el => el.classList.remove('visible'));
+          sincronizarUI();
+        });
+      });
     });
 
-      sincronizarUI();
-    })();
     window.onload = cargarCatalogos;
-</script>
+  </script>
 </body>
 </html>
