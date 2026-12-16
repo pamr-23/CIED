@@ -262,7 +262,7 @@
         font-family: Arial, Helvetica, sans-serif !important;
       }
       body * { visibility: hidden !important; }
-      #resumen-contenido, #resumen-contenido * {
+      #print-resumen, #print-resumen * {
         visibility: visible !important;
         color: #000000 !important;
         background: #ffffff !important;
@@ -270,25 +270,23 @@
         box-shadow: none !important;
         filter: grayscale(100%) contrast(120%) !important;
       }
-      #modalResumen {
-        position: static !important;
+      #print-resumen {
         display: block !important;
-        background: #ffffff !important;
+        position: static !important;
         padding: 0 !important;
         margin: 0 !important;
-      }
-      #modalResumen > div {
-        max-width: 100% !important;
-        max-height: none !important;
-        box-shadow: none !important;
-        border: none !important;
-      }
-      #modalResumen .no-print { display: none !important; }
-      #resumen-contenido {
-        position: static !important;
         width: 100% !important;
-        padding: 0 !important;
+        max-width: 100% !important;
         overflow: visible !important;
+        background: #ffffff !important;
+      }
+      #print-resumen table {
+        page-break-inside: avoid;
+      }
+      #print-resumen .resumen-proyecto,
+      #print-resumen .resumen-entregable {
+        break-inside: avoid;
+        page-break-inside: avoid;
       }
     }
   </style>
@@ -601,7 +599,7 @@
         <button type="button" onclick="cerrarResumen()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold rounded-xl transition cursor-pointer">
           Corregir
         </button>
-        <button type="button" onclick="window.print()" class="px-6 py-2.5 bg-cied-orange hover:bg-cied-orangeLight text-cied-ink font-extrabold rounded-xl shadow-md transition cursor-pointer">
+        <button type="button" onclick="imprimirResumen()" class="px-6 py-2.5 bg-cied-orange hover:bg-cied-orangeLight text-cied-ink font-extrabold rounded-xl shadow-md transition cursor-pointer">
           Imprimir / Guardar PDF
         </button>
         <button type="button" id="btn-enviar-excel" onclick="confirmarEnvio()" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-cied-tealDeep hover:bg-cied-tealDark text-white font-bold rounded-xl shadow-md transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
@@ -614,6 +612,8 @@
       </div>
     </div>
   </div>
+
+  <div id="print-resumen" class="hidden"></div>
 
   <script>
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzT_4Vsxy-NlCGjc3_5FJpNf7ZCYamzrgZ1QPzneeHNCQD5Uj1_Olzd5uadCPQDx3Bh4g/exec';
@@ -936,6 +936,35 @@
       return todoValido;
     }
 
+    function escaparHtml(valor) {
+      return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatearFecha(valor) {
+      if (!valor) return 'No diligenciado';
+      const partes = valor.split('-');
+      return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : valor;
+    }
+
+    function imprimirResumen() {
+      const modal = document.getElementById('modalResumen');
+      if (modal && modal.classList.contains('hidden')) {
+        alert('Primero revisa el resumen antes de imprimir.');
+        return;
+      }
+      const resumen = document.getElementById('resumen-contenido');
+      const contenidoImprimible = document.getElementById('print-resumen');
+      if (resumen && contenidoImprimible) {
+        contenidoImprimible.innerHTML = resumen.innerHTML;
+      }
+      window.print();
+    }
+
     function abrirResumen(e) {
       e.preventDefault();
       if (!validarFormularioCompleto()) {
@@ -997,7 +1026,7 @@
         capacidad_total: document.getElementById('capacidad_ciclo').value
       };
 
-      const horasPorDia = 8.4;
+      const horasPorDia = parseFloat((catParametros.Valor || ['8.4'])[0]) || 8.4;
       let totalPuntos = 0;
       let totalHorasPlan = 0;
       proyectos.forEach(p => {
@@ -1009,6 +1038,9 @@
 
       const capacidad = parseFloat(datosPlaneacion.capacidad_total.replace(' h', '')) || 0;
       const pctOcupacion = capacidad > 0 ? Math.round((totalHorasPlan / capacidad) * 100) : 0;
+      datosPlaneacion.horas_por_dia = horasPorDia;
+      datosPlaneacion.horas_planificadas = totalHorasPlan.toFixed(1);
+      datosPlaneacion.porcentaje_ocupacion = pctOcupacion;
 
       let html = `
         <div style="border-bottom:2px solid #14879a;padding-bottom:10px;margin-bottom:15px">
@@ -1016,34 +1048,41 @@
           <p style="font-size:12px;color:#666;margin:4px 0 0 0">Ficha Guía de Actividades · Formato CC-F01</p>
         </div>
         <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:12px">
-          <tr><td style="padding:4px 0;width:180px"><strong>Profesional:</strong></td><td>${datosPlaneacion.nombre}</td></tr>
-          <tr><td><strong>Ciclo:</strong></td><td>${datosPlaneacion.ciclo}</td></tr>
-          <tr><td><strong>Especialidad:</strong></td><td>${datosPlaneacion.especialidad}</td></tr>
-          <tr><td><strong>Rol:</strong></td><td>${datosPlaneacion.rol}</td></tr>
-          <tr><td><strong>Fecha de planificación:</strong></td><td>${datosPlaneacion.fecha_plan}</td></tr>
-          <tr><td><strong>Fechas del ciclo:</strong></td><td>Del ${datosPlaneacion.fecha_inicio} al ${datosPlaneacion.fecha_fin}</td></tr>
-          <tr><td><strong>Capacidad:</strong></td><td>${datosPlaneacion.dias_habiles} días hábiles. <strong>Total: ${datosPlaneacion.capacidad_total}</strong></td></tr>
-          <tr><td><strong>Horas planificadas:</strong></td><td>${totalHorasPlan.toFixed(1)} h (${totalPuntos} pts)</td></tr>
-          <tr><td><strong>% de ocupación:</strong></td><td>${pctOcupacion} %</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;width:180px;border-bottom:1px solid #ddd"><strong>Profesional:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.nombre)}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Ciclo:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">Ciclo ${escaparHtml(datosPlaneacion.ciclo)}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Especialidad principal:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.especialidad)}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Rol:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.rol)}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Fecha de planificación:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(formatearFecha(datosPlaneacion.fecha_plan))}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Rango del ciclo:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">Del ${escaparHtml(formatearFecha(datosPlaneacion.fecha_inicio))} al ${escaparHtml(formatearFecha(datosPlaneacion.fecha_fin))}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Días hábiles:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.dias_habiles)}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Capacidad del ciclo:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.capacidad_total)}</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Horas planificadas:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${totalHorasPlan.toFixed(1)} h (${totalPuntos} pts)</td></tr>
+          <tr><td style="padding:5px 8px 5px 0"><strong>% de ocupación:</strong></td><td style="padding:5px 0">${pctOcupacion} %</td></tr>
         </table>
-        <h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px">Actividades y Entregables</h2>
+        <h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px;margin-bottom:12px">Proyectos y Entregables</h2>
+        <p style="font-size:11px;margin:0 0 10px 0"><strong>Total:</strong> ${proyectos.length} componente(s) y ${proyectos.reduce((total, proyecto) => total + proyecto.entregables.length, 0)} entregable(s)</p>
       `;
 
-      proyectos.forEach(p => {
-        html += `<div style="margin-bottom:15px;border-left:3px solid #f29f05;padding-left:10px">
-          <p style="margin:0;font-size:13px"><strong>${p.contrato}</strong></p>
-          <p style="margin:2px 0;font-size:12px">Producto: ${p.producto} | Componente: ${p.componente}</p>
-          <ul style="margin-top:5px;padding-left:20px;font-size:12px">`;
+      proyectos.forEach((p, proyectoIndex) => {
+        html += `<div class="resumen-proyecto" style="margin-bottom:15px;border:1px solid #bbb;border-left:4px solid #f29f05;padding:10px">
+          <p style="margin:0;font-size:13px"><strong>Proyecto / componente ${proyectoIndex + 1}</strong></p>
+          <p style="margin:4px 0;font-size:12px"><strong>Contrato:</strong> ${escaparHtml(p.contrato)}</p>
+          <p style="margin:2px 0;font-size:12px"><strong>Producto:</strong> ${escaparHtml(p.producto)}</p>
+          <p style="margin:2px 0 8px 0;font-size:12px"><strong>Componente:</strong> ${escaparHtml(p.componente)}</p>
+          <div style="font-size:12px">`;
         p.entregables.forEach(e => {
-          html += `<li style="margin-bottom:5px">
-            <strong>${e.nombre}</strong> (${e.puntos} pts = ${(e.puntos * 8.4).toFixed(1)} h)<br>
-            <span style="color:#444">👤 Usa: ${e.sirve} | ✔️ Criterio: ${e.criterio} | 📅 Fecha: ${e.fecha}</span>
-          </li>`;
+          html += `<div class="resumen-entregable" style="margin-bottom:8px;padding:7px;border-top:1px solid #ddd">
+            <p style="margin:0"><strong>Entregable:</strong> ${escaparHtml(e.nombre)}</p>
+            <p style="margin:3px 0 0 0"><strong>¿Quién lo usa?</strong> ${escaparHtml(e.sirve)}</p>
+            <p style="margin:3px 0 0 0"><strong>Criterio de terminado:</strong> ${escaparHtml(e.criterio)}</p>
+            <p style="margin:3px 0 0 0"><strong>Fecha:</strong> ${escaparHtml(formatearFecha(e.fecha))} &nbsp; <strong>Puntos:</strong> ${e.puntos} &nbsp; <strong>Horas:</strong> ${(e.puntos * horasPorDia).toFixed(1)} h</p>
+          </div>`;
         });
-        html += `</ul></div>`;
+        html += `</div></div>`;
       });
 
       document.getElementById('resumen-contenido').innerHTML = html;
+      document.getElementById('print-resumen').innerHTML = html;
       document.getElementById('modalResumen').classList.remove('hidden');
     }
 
