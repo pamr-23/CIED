@@ -1,3 +1,323 @@
+
+Conversación con Gemini
+escribe un prompt para Procesa los datos de la entrada de datos disponibles, esa es la primera fase, la de planificacion
+
+Aquí tienes un prompt listo para copiar y pegar, diseñado específicamente para procesar los registros de la pestaña Entrada_Datos y estructurar la fase inicial en la pestaña Planificacion dentro de tu hoja CIED_Metricas_.   
+image_589f4a.png
++ 1
+
+Prompt para la fase de planificación
+Plaintext
+Actúa como un analista de operaciones y planeación de proyectos. Tu tarea es ejecutar la **Fase 1: Planificación** leyendo los datos disponibles en la pestaña `Entrada_Datos` de esta hoja de cálculo y generando la estructura inicial en la pestaña `Planificacion`.
+
+### 1. Fuente de datos (`Entrada_Datos`)
+Considera las filas con información cargada (excluyendo filas vacías) y sus columnas:
+- `Fecha`
+- `Sprint`
+- `Profesional`
+- `Area`
+- `Rol`
+- `Contrato`
+- `Producto`
+- `Componente`
+- `Entregable`
+- `Quien_Lo_Usa`
+- `Criterio`
+- `Fecha_Meta`
+- `Estado`
+- `Insumos_JSON`
+(y cualquier columna adicional a la derecha, como porcentajes o métricas si existen).
+
+### 2. Reglas de procesamiento para la fase de planificación
+1. **Validación y limpieza:**
+   - Ignora filas completamente vacías.
+   - Normaliza espacios en blanco y estandariza formatos de fecha (`YYYY-MM-DD`) en `Fecha` y `Fecha_Meta` sin alterar el sentido del dato original.
+   - Si `Insumos_JSON` está vacío o es `[]`, trátalo como "Sin insumos registrados" en el resumen de dependencias/insumos, sin inventar datos.
+2. **Organización y priorización:**
+   - Agrupa o prioriza los registros por `Sprint`, `Fecha_Meta` (de más próxima a más lejana), `Profesional` y `Area`.
+   - Identifica registros incompletos o con `Fecha_Meta` vencida/inmediata y márcalos claramente para revisión.
+3. **Salida en `Planificacion`:**
+   - Propón y/o llena la tabla de planificación conservando la trazabilidad hacia `Entrada_Datos` (`Sprint`, `Profesional`, `Area`, `Rol`, `Contrato`, `Producto`, `Componente`, `Entregable`, `Quien_Lo_Usa`, `Criterio`, `Fecha_Meta`, `Estado` e `Insumos_JSON`), añadiendo columnas útiles de planeación si corresponde (por ejemplo: `Prioridad`, `Días_Restantes` respecto a la fecha actual, `Alerta_Insumos` o `Notas_Planificacion`).
+   - Al final, entrega un **resumen ejecutivo de planificación** con:
+     - Total de entregables/registros procesados.
+     - Distribución por `Sprint`, `Area` y `Profesional`.
+     - Entregables críticos o próximos a `Fecha_Meta`.
+     - Lista de registros con `Insumos_JSON` vacío (`[]`) que requieren definición previa.
+
+### Restricciones
+- No inventes responsables, fechas, contratos, criterios ni insumos que no estén en `Entrada_Datos`.
+- Mantén exactos los nombres de profesionales, áreas, roles, contratos, productos, componentes y entregables tal como aparecen en `Entrada_Datos`.
+Consejos rápidos para usarlo con tu hoja
+Si usas Gemini en Google Sheets: asegúrate de tener seleccionadas las filas con datos de Entrada_Datos (o de mencionar explícitamente las pestañas Entrada_Datos y Planificacion) para que lea ambos rangos sin confundirse con las demás hojas (Equipo, Estrategias, Tablero Kanban, Imprevistos).   
+image_589f4a.png
++ 1
+
+Si quieres que además genere fórmulas o automatización (por ejemplo, fórmulas dinámicas de Sheets o un script de Apps Script para copiar/sincronizar filas de Entrada_Datos a Planificacion), indícame qué columnas exactas quieres que tenga Planificacion y lo ajustamos.
+
+son las que estan seleccionadas, los datos vienen de un formulario conectado con appscripts
+
+Aquí tienes el prompt ajustado específicamente para las filas seleccionadas (A1:N3) en Entrada_Datos y teniendo en cuenta que el origen es un formulario conectado con Google Apps Script (por lo que pueden venir formatos de fecha propios del formulario, textos sin normalizar, Insumos_JSON como [] o string JSON, y Fecha_Meta como 2026-12-15 hoy mismo).   
+image_58a26d.png
+
+Prompt ajustado para la selección (A1:N3)
+Plaintext
+Actúa como un analista de operaciones y planeación de proyectos. Ejecuta la **Fase 1: Planificación** procesando **únicamente las filas actualmente seleccionadas en `Entrada_Datos` (`A1:N3`, donde la fila 1 son los encabezados)** y generando la base de planificación para la pestaña `Planificacion`.
+
+### 1. Contexto del origen de datos
+- Los registros provienen de un formulario conectado mediante **Google Apps Script**.
+- Respeta los valores originales sin alterar el sentido técnico ni inventar información faltante.
+
+### 2. Reglas de procesamiento para la fase de planificación
+1. **Selección y limpieza:**
+   - Procesa solo las filas de datos seleccionadas (`A2:A3` con sus respectivas columnas hasta `N`, usando `A1:N1` como esquema).
+   - Limpia espacios dobles o saltos de línea heredados del formulario y estandariza `Fecha` y `Fecha_Meta` en formato `YYYY-MM-DD` (conservando el valor original si es ambiguo).
+   - Evalúa `Insumos_JSON`: si viene como `[]` o vacío, márcalo como `"Sin insumos"` / alerta de dependencia pendiente; si contiene estructura JSON, resume los insumos declarados.
+2. **Enfoque en Fase 1 (Planificación):**
+   - Ordena o prioriza los entregables seleccionados según `Fecha_Meta`, `Sprint`, `Profesional` y `Area`.
+   - Señala si algún entregable tiene `Fecha_Meta` inmediata/vencida, criterio de aprobación (`Criterio`, ej. `VoBo Coordinador`) o insumos pendientes (`Insumos_JSON` = `[]`).
+3. **Estructura de salida:**
+   - Presenta una tabla lista para pasar o mapear a `Planificacion` conservando las columnas clave de trazabilidad (`Fecha`, `Sprint`, `Profesional`, `Area`, `Rol`, `Contrato`, `Producto`, `Componente`, `Entregable`, `Quien_Lo_Usa`, `Criterio`, `Fecha_Meta`, `Estado`, `Insumos_JSON`) más columnas de apoyo para planificación (`Prioridad`, `Estado_Insumos`, `Observacion_Planificacion`).
+   - Agrega un breve resumen de planificación con los puntos críticos y bloqueos/pendientes detectados en la selección.
+
+### Restricciones
+- No proceses filas fuera de la selección ni inventes datos que no estén en las celdas seleccionadas.
+- Mantén exactos los textos de `Profesional`, `Area`, `Rol`, `Contrato`, `Producto`, `Componente`, `Entregable`, `Quien_Lo_Usa`, `Criterio` y `Estado`.
+Si además quieres automatizarlo desde Apps Script
+Si en lugar de ejecutarlo a mano cada vez quieres que tu Google Apps Script (el mismo que recibe los datos del formulario) lea esas filas de Entrada_Datos y las escriba o actualice automáticamente en Planificacion, dime qué columnas exactas debe escribir en Planificacion y te armo el bloque de código listo para pegar en tu proyecto.
+
+OJO, aca tenemos una fila pero 1 respuesta a un formulario puede verse en varias filas tendra la misma fecha de respuesta y el mismo nombre pero podria contener varias fila
+
+Buen punto: si un envío del formulario se expande en múltiples filas (por ejemplo, varios entregables o ítems de una misma respuesta que comparten Fecha y Profesional, o Sprint/Contrato), el prompt debe agrupar esas filas como un mismo envío/lote de origen en vez de tratar cada fila como una respuesta aislada.
+
+Aquí tienes el prompt actualizado con esa regla clave:
+
+Prompt actualizado (con agrupación de múltiples filas por respuesta de formulario)
+Plaintext
+Actúa como un analista de operaciones y planeación de proyectos. Ejecuta la **Fase 1: Planificación** procesando **únicamente las filas seleccionadas en `Entrada_Datos` (`A1:N3`, donde la fila 1 son los encabezados)** y generando la estructura inicial para la pestaña `Planificacion`.
+
+### 1. Contexto del origen y estructura de filas
+- Los datos provienen de un formulario conectado mediante **Google Apps Script**.
+- **Regla clave de envío múltiple:** una sola respuesta del formulario puede generar **varias filas** en `Entrada_Datos`. Reconócelas cuando compartan la misma `Fecha` (marca/fecha de respuesta) y el mismo `Profesional` (y, si aplica, el mismo `Sprint` o `Contrato`), aunque contengan distintos `Componente`, `Entregable`, `Fecha_Meta`, `Estado` o `Insumos_JSON`.
+- No fusiones ni borres entregables distintos: cada fila sigue siendo un ítem/entregable planificable, pero debe conservar su vínculo de **misma respuesta/envío de formulario**.
+
+### 2. Reglas de procesamiento para la fase de planificación
+1. **Selección, agrupación y limpieza:**
+   - Trabaja solo con las filas de datos seleccionadas (`A2:A3` hasta `N`, usando `A1:N1` como encabezados).
+   - Agrupa lógicamente las filas que pertenezcan al mismo envío (misma `Fecha` + mismo `Profesional`) asignándoles un identificador de referencia de envío (por ejemplo: `ENV-1`, `ENV-2`, etc., o clave `Fecha | Profesional`).
+   - Limpia espacios extras heredados del formulario y estandariza `Fecha` y `Fecha_Meta` en formato `YYYY-MM-DD` sin alterar los valores originales.
+   - Revisa `Insumos_JSON`: si está vacío o es `[]`, señálalo como `"Sin insumos"` para seguimiento previo; si trae datos JSON, resúmelos.
+2. **Enfoque en Fase 1 (Planificación):**
+   - Ordena o prioriza los ítems según `Fecha_Meta`, `Sprint`, envío (`Fecha` + `Profesional`) y `Area`.
+   - Indica cuándo varias filas provienen de una misma respuesta del formulario para evitar duplicar revisiones de contexto general del envío, pero evaluando cada `Entregable` de forma individual (fecha meta, criterio como `VoBo Coordinador`, estado e insumos).
+3. **Estructura de salida:**
+   - Entrega una tabla lista para `Planificacion` con las columnas de trazabilidad (`ID_Envio_Ref`, `Fecha`, `Sprint`, `Profesional`, `Area`, `Rol`, `Contrato`, `Producto`, `Componente`, `Entregable`, `Quien_Lo_Usa`, `Criterio`, `Fecha_Meta`, `Estado`, `Insumos_JSON`) y columnas de apoyo (`Items_En_Envio`, `Prioridad`, `Estado_Insumos`, `Observacion_Planificacion`).
+   - Cierra con un **resumen de planificación** que detalle:
+     - Total de filas/entregables procesados y a cuántos envíos/respuestas de formulario corresponden.
+     - Grupos multi-fila detectados (misma `Fecha` y `Profesional`) y qué entregables agrupa cada uno.
+     - Fechas meta próximas/vencidas, criterios de aprobación y filas con `Insumos_JSON` vacío (`[]`).
+
+### Restricciones
+- Procesa exclusivamente las filas seleccionadas y no inventes datos ausentes en la selección.
+- Mantén exactos los textos de `Profesional`, `Area`, `Rol`, `Contrato`, `Producto`, `Componente`, `Entregable`, `Quien_Lo_Usa`, `Criterio` y `Estado`.
+Si más adelante quieres que tu Google Apps Script asigne automáticamente un ID_Envio o Grupo_Respuesta al escribir desde el formulario a Entrada_Datos (detectando misma fecha/minuto/respuesta o mismo lote), avísame y te muestro cómo estructurarlo.
+
+contrato tambien puede variar pero fecha, profesional y sprint no
+
+Perfecto, queda ajustada la clave de agrupación: una misma respuesta del formulario puede tener distintos Contrato en cada fila, pero comparte siempre Fecha, Profesional y Sprint.
+
+Aquí tienes el prompt actualizado:
+
+Prompt actualizado (clave de envío: Fecha + Profesional + Sprint, con Contrato variable)
+Plaintext
+Actúa como un analista de operaciones y planeación de proyectos. Ejecuta la **Fase 1: Planificación** procesando **únicamente las filas seleccionadas en `Entrada_Datos` (`A1:N3`, donde la fila 1 son los encabezados)** y generando la estructura inicial para la pestaña `Planificacion`.
+
+### 1. Contexto del origen y regla de agrupación por envío
+- Los datos provienen de un formulario conectado mediante **Google Apps Script**.
+- **Regla de envío múltiple:** una sola respuesta del formulario puede expandirse en **varias filas**. Identifícalas como parte del mismo envío cuando compartan exactamente la misma **`Fecha`**, el mismo **`Profesional`** y el mismo **`Sprint`**.
+- **`Contrato` variable:** dentro de un mismo envío (`Fecha` + `Profesional` + `Sprint`), el campo `Contrato` **puede variar** entre filas (al igual que `Area`, `Rol`, `Producto`, `Componente`, `Entregable`, `Quien_Lo_Usa`, `Criterio`, `Fecha_Meta`, `Estado` o `Insumos_JSON`).
+- Conserva cada fila como un entregable/ítem independiente, pero vinculada a su grupo de envío (`Fecha` + `Profesional` + `Sprint`).
+
+### 2. Reglas de procesamiento para la fase de planificación
+1. **Selección, agrupación y limpieza:**
+   - Procesa solo las filas de datos seleccionadas (`A2:A3` hasta `N`, usando `A1:N1` como encabezados).
+   - Agrupa lógicamente las filas que coincidan en `Fecha` + `Profesional` + `Sprint` bajo un identificador de referencia de envío (por ejemplo: `ENV-1`, `ENV-2`, etc.), permitiendo múltiples `Contrato` dentro del mismo grupo.
+   - Limpia espacios extras heredados del formulario y estandariza `Fecha` y `Fecha_Meta` en formato `YYYY-MM-DD` sin alterar el sentido del dato original.
+   - Evalúa `Insumos_JSON`: si está vacío o es `[]`, márcalo como `"Sin insumos"` para seguimiento previo; si contiene datos JSON, resúmelos.
+2. **Enfoque en Fase 1 (Planificación):**
+   - Ordena o prioriza los ítems según `Fecha_Meta`, `Sprint`, grupo de envío (`Fecha` + `Profesional` + `Sprint`) y `Contrato`.
+   - Evalúa cada `Entregable` de forma individual (vigencia de `Fecha_Meta`, `Criterio` como `VoBo Coordinador`, `Estado` e `Insumos_JSON`), señalando si forma parte de un envío con varios contratos o entregables.
+3. **Estructura de salida:**
+   - Entrega una tabla lista para `Planificacion` con las columnas de trazabilidad (`ID_Envio_Ref`, `Fecha`, `Sprint`, `Profesional`, `Contrato`, `Area`, `Rol`, `Producto`, `Componente`, `Entregable`, `Quien_Lo_Usa`, `Criterio`, `Fecha_Meta`, `Estado`, `Insumos_JSON`) y columnas de apoyo (`Filas_En_Envio`, `Prioridad`, `Estado_Insumos`, `Observacion_Planificacion`).
+   - Cierra con un **resumen de planificación** que incluya:
+     - Total de filas/entregables procesados y cantidad de envíos/respuestas únicos (`Fecha` + `Profesional` + `Sprint`).
+     - Detalle de grupos multi-fila (indicando `Fecha`, `Profesional`, `Sprint`, los `Contrato` presentes y los entregables incluidos).
+     - Alertas por `Fecha_Meta`, criterios de aprobación y registros con `Insumos_JSON` vacío (`[]`).
+
+### Restricciones
+- Procesa exclusivamente las filas seleccionadas y no inventes valores que no estén presentes.
+- Respeta exactamente los textos de `Profesional`, `Contrato`, `Area`, `Rol`, `Producto`, `Componente`, `Entregable`, `Quien_Lo_Usa`, `Criterio` y `Estado`.
+Si en tu Apps Script o en la pestaña Planificacion quieres que además se marque explícitamente cuándo un mismo envío toca más de un contrato (por ejemplo, una columna Multi_Contrato: Sí/No), dime y lo sumamos al prompt o al script.
+
+https://pamr-23.github.io/CIED/ genera un prompt que le explique a mi agente (en visual conectado con github (la web site esta alojada en git) que no esta conectando la infor de mi excel en drive y algo falla en el index.html o en code de appscript, me podrias ayudar a pedirle que corrija eso cied es la carpeta
+
+Aquí tienes un prompt diseñado directamente para tu agente de programación (Codex en el proyecto local CIED en rama main, conectado con GitHub Pages [https://pamr-23.github.io/CIED/](https://pamr-23.github.io/CIED/)) para que diagnostique y corrija la conexión entre tu Google Sheet (CIED_Metricas_), el script de Google Apps Script y index.html.
+
+Copia y pega este texto en el cuadro "Pitch your idea" de tu agente:
+
+Prompt para tu agente en CIED
+Plaintext
+Necesito que diagnostiques y corrijas la conexión entre mi web alojada en GitHub Pages (`https://pamr-23.github.io/CIED/`), los archivos del repositorio en esta carpeta (`CIED`, rama `main`) y el backend en Google Apps Script conectado a mi Google Sheet (`CIED_Metricas_`).
+
+### Problema actual
+La página web (`index.html` y scripts asociados) no está recibiendo ni mostrando correctamente la información de mi hoja de cálculo en Google Drive (`CIED_Metricas_`, pestañas como `Entrada_Datos`, `Equipo`, `Estrategias`, `Planificacion`, `Tablero Kanban`, `Imprevistos`). Hay un fallo en `index.html` (o en los archivos JS del frontend) o en el código de Google Apps Script (`Code.gs` / archivos `.gs` en el repo).
+
+### Qué debes revisar y corregir en el repositorio `CIED`
+1. **Inspección de archivos:**
+   - Revisa `index.html`, cualquier archivo `.js` del frontend y los archivos de Google Apps Script (`.gs`) presentes en esta carpeta `CIED`.
+2. **Diagnóstico en el frontend (`index.html` / JS):**
+   - Verifica la URL del Web App de Google Apps Script (`.../exec`) configurada en las peticiones `fetch()`.
+   - Revisa cómo se construyen las peticiones (`GET` o `POST`, parámetros `action` o `sheet`, `Content-Type`, manejo de CORS/redirecciones de Apps Script).
+   - Comprueba si los nombres de las hojas (`Entrada_Datos`, `Planificacion`, etc.) y los encabezados de columnas (`Fecha`, `Sprint`, `Profesional`, `Area`, `Rol`, `Contrato`, `Producto`, `Componente`, `Entregable`, `Quien_Lo_Usa`, `Criterio`, `Fecha_Meta`, `Estado`, `Insumos_JSON`) coinciden exactamente entre el frontend y el backend.
+   - Revisa la consola/manejo de errores para que, si falla la carga desde Drive, muestre el error exacto en consola y en pantalla en lugar de quedarse vacío o fallar silenciosamente.
+3. **Diagnóstico en Google Apps Script (`.gs`):**
+   - Verifica que `doGet(e)` y/o `doPost(e)` devuelvan siempre JSON válido con `ContentService.createTextOutput(JSON.stringify(...)).setMimeType(ContentService.MimeType.JSON)`.
+   - Revisa que la referencia al spreadsheet (`SpreadsheetApp.getActiveSpreadsheet()` vs `SpreadsheetApp.openById(...)`) y los nombres de las pestañas (`getSheetByName(...)`) no estén devolviendo `null` ni leyendo rangos vacíos.
+   - Asegúrate de que `Insumos_JSON` y las fechas (`Fecha`, `Fecha_Meta`) se serialicen limpiamente sin romper el `JSON.parse()` en el navegador.
+4. **Entregables esperados:**
+   - Aplica las correcciones necesarias en los archivos del repositorio `CIED`.
+   - Muéstrame exactamente qué estaba fallando en el frontend y qué estaba fallando en Apps Script.
+   - Si actualizaste el código `.gs`, indícame explícitamente qué debo copiar/pegar en el editor de Google Apps Script y recuérdame crear una **nueva implementación (Nueva versión)** en la Web App para que `https://pamr-23.github.io/CIED/` tome los cambios.
+Pasos rápidos después de que el agente edite el código
+Si el agente modifica archivos .gs: GitHub no despliega automáticamente hacia Google Apps Script a menos que uses clasp. Copia el código .gs corregido en tu editor de Apps Script, haz clic en Implementar > Administrar implementaciones > Editar (lápiz) > Versión: Nueva versión > Implementar, y verifica que la URL /exec coincida con la de index.html.
+
+Para publicar en [https://pamr-23.github.io/CIED/](https://pamr-23.github.io/CIED/): Haz commit y push a main desde tu editor (arriba se ve que ya tienes 2↑ commits pendientes por subir) y recarga la página con Ctrl + Shift + R para limpiar caché.
+
+por temas de tokens ponlo en ingles
+
+Here is a concise, token-efficient English version of the prompt for your agent in the CIED folder (main branch) to fix the connection between [https://pamr-23.github.io/CIED/](https://pamr-23.github.io/CIED/) and your Google Drive spreadsheet (CIED_Metricas_) via Google Apps Script:   
+image_84a3e8.png
+
+Plaintext
+Inspect and fix the data connection between my GitHub Pages site (https://pamr-23.github.io/CIED/), the files in this `CIED` repo (`main` branch), and my Google Apps Script backend connected to the `CIED_Metricas_` Google Sheet in Google Drive.
+
+Check:
+1. Frontend (`index.html` and any `.js` files): verify the Apps Script Web App `/exec` URL, request method/headers/query params, sheet/column names (`Entrada_Datos`, `Planificacion`, `Equipo`, `Estrategias`, `Tablero Kanban`, `Imprevistos`; `Fecha`, `Sprint`, `Profesional`, `Area`, `Rol`, `Contrato`, `Producto`, `Componente`, `Entregable`, `Quien_Lo_Usa`, `Criterio`, `Fecha_Meta`, `Estado`, `Insumos_JSON`), and error handling so failures surface clearly.
+2. Backend (`.gs` files in the repo): verify `doGet`/`doPost` return valid JSON (`ContentService.MimeType.JSON`), check spreadsheet/sheet lookups (`getActiveSpreadsheet()` vs `openById()`, `getSheetByName()`), and ensure dates and `Insumos_JSON` serialize cleanly.
+
+Fix the bugs in the repo, summarize what was broken in frontend vs. Apps Script, and tell me what to paste into the Apps Script editor and re-deploy as a new Web App version if `.gs` changed.
+Quick reminder after applying changes
+Apps Script (.gs): Paste any updated script into the Google Apps Script editor, go to Deploy > Manage deployments > Edit > New version > Deploy, and confirm the /exec URL matches index.html.
+
+GitHub Pages: Commit and push to main (you currently have 2↑ unpushed commits), then hard-refresh (Ctrl + Shift + R) [https://pamr-23.github.io/CIED/](https://pamr-23.github.io/CIED/).   
+image_84a3e8.png
+
+Objetivo del proyecto
+Sistema de planificación y seguimiento de ciclos (sprints de 2 semanas) para CIED Ingeniería S.A.S., con:
+
+Formularios web en GitHub Pages (Planeación y Seguimiento).
+Backend en Google Apps Script (Web App).
+Base de datos en Google Sheets / Excel llamado CIED_METRICAS.
+Metodología basada en la ficha CC-F01 (Planeación → Ejecución → Cierre → Retroalimentación).
+2. Archivos y URLs clave
+
+Repositorio: github.com/pamr-23/CIED
+Planeación: https://pamr-23.github.io/CIED/ → index.html
+Seguimiento: seguimiento.html
+Logo: LOGO.jpg (importante: .jpg, no .png)
+Apps Script de operación (producción):
+Apps Script anterior (no usar): AKfycbx_R0KiiqR70sMqNa5-...
+3. Excel CIED_METRICAS – arquitectura final (8 hojas)
+
+
+
+HojaContenidoParametrosÁreas, roles, estados, prioridades, festivos, ciclos (1–36 con Inicio/Fin), Horas_por_dia = 8.4EstrategiasContrato → Producto → Componente (Cod_Producto, Activo)EquipoProfesional, Área, Dedicación, ActivoPlaneacionID_Tarea, Ciclo, Profesional, Área, Rol, Contrato, Producto, Componente, Entregable, Quién lo usa, Criterio, Fecha_Meta, Puntos, Prioridad, Horas_Plan, Estado, Insumos_JSON, Avance_Pct, Horas_RealesSeguimientoID_Reporte, ID_Tarea, Ciclo, Profesional, % avance, Horas reales, Reprocesos, Restricciones, Propuesta, Ajuste, Estado final, Motivos, RetroalimentaciónImprevistosID_Imprevisto, Ciclo, Contrato origen, Producto, Profesional, Tipo, Días-persona, DescripciónAusenciasID_Ausencia, Ciclo, Profesional, Área, Fechas, Días, MotivoDashboardKPIs, gráficas, tabla por profesional y por ciclo, restricciones por área
+
+Se eliminó la hoja antigua Entrada_Datos (se archivó como HIST_Entrada_Datos).
+
+Script de instalación: Instalacion.gs (ya ejecutado). Crea las 8 hojas, migra, valida, protege y arma Dashboard.
+
+Script de operación: Operacion.gs (nuevo, para los formularios). Contiene:
+
+doGet: devuelve contratos, profesionales, parametros.
+doPost: recibe etapa: 'Planeacion' o 'Seguimiento' y guarda en las hojas correctas; genera ID_Tarea con formato C{ciclo}-{Cod_Producto}-{secuencia}; actualiza Planeacion desde Seguimiento por ID_Tarea.
+4. Lógica de puntos y capacidad
+
+1 punto = 1 día-persona = 8.4 horas.
+Horas planificadas = Puntos × 8.4.
+Días hábiles = días entre fecha inicio y fin, excluyendo fines de semana y festivos (de Parametros).
+Capacidad = Días hábiles × 8.4.
+% Ocupación = Horas planificadas / Capacidad × 100.
+Semáforo: verde < 80%, ámbar 80–100%, rojo > 100% (sobrecarga).
+5. Problemas resueltos
+
+Doble submit / Page Unresponsive: causado por MutationObserver que entraba en bucle con sincronizarUI(). Solución: eliminar el observer y llamar a sincronizarUI() manualmente tras input/change/blur y después de add/eliminar.
+PDF en blanco: html2pdf.js no capturaba el contenido del modal. Solución: usar window.print() con @media print que oculta todo excepto #resumen-contenido.
+PDF en página 5: el @media print solo ocultaba visualmente, pero no eliminaba el flujo. Solución: usar body > * { display: none; } y mostrar solo #modalResumen.
+Logo no se veía: el filtro CSS filter: brightness(0) invert(1) lo volvía blanco, y el archivo era LOGO.jpg (no LOGO.png). Solución: quitar filtro, usar src="LOGO.jpg" y dar fondo blanco con padding.
+No cargaban nombres ni ciclos: el JSON del Apps Script estaba bien; el problema era el bucle del observer y un catParametros posiblemente vacío en el momento del window.onload. Se verificó que doGet devuelve correctamente contratos, profesionales, parametros.
+Fechas del ciclo invertidas (inicio > fin): causaba que días hábiles = 0 y capacidad = 0.0 h. Solución: forzar fechas desde catParametros.Inicio/Fin al cambiar el ciclo, validar del <= al, y opcionalmente permitir edición manual marcando dataset.userEdited.
+Excel con filas vacías: causas típicas: filas vacías antes de los encabezados, encabezados fuera de la fila 1, nombres de hoja con espacios/mayúsculas incorrectas, o datos de pruebas antiguos. Solución: encabezados en fila 1, borrar filas vacías, nombres exactos.
+6. Decisiones de diseño y UX
+
+Se descartó AppSheet (límite de caracteres del prompt de Gemini y falta de control total de estética); se mantiene GitHub + Apps Script.
+Se intentó usar Gemini in AppSheet pero el prompt excedió los 3000 caracteres y se abandonó.
+Se mantiene la estética SaaS moderna en index.html:
+Layout de dos columnas (formulario 70%, resumen sticky 30%).
+Stepper vertical de 3 pasos (Identificación → Proyectos/Entregables → Capacidad).
+Tarjetas con sombras suaves y acentos de color (teal #14879a, orange #f29f05).
+Validación en vivo, barra de progreso, indicador de ocupación tipo "tanque".
+Modal de resumen con botones Corregir, Imprimir/Guardar PDF y Guardar en Excel.
+7. Pendientes / próximos pasos
+
+Entregar el index.html completo y corregido (el último intento se cortó):
+@media print corregido para PDF en 1 página.
+actualizarFechasCiclo() forzando fechas desde Parametros y validando del <= al.
+calcularCapacidadCiclo() con validación de fechas invertidas.
+Select de rol con solo 2 opciones: Equipo de Desarrollo Técnico y Líder de Área / Coordinador.
+del y al editables (o sugeridas y opcionalmente bloqueadas).
+Alinear seguimiento.html con la nueva estructura de Seguimiento (cierre por tarea, ID_Tarea, actualización de Planeacion, imprevistos y ausencias).
+Verificar el Apps Script Operacion.gs tras la migración (ya funcionó el doGet; falta probar doPost con una Planeación real).
+Revisar el Excel para eliminar filas vacías y confirmar encabezados en fila 1.
+Documentar en el README del repo la arquitectura y flujos.
+Your HTML file is ready
+
+Icono de HTML
+index
+ HTML 
+Aquí tienes el index.html completo y corregido para CIED Ingeniería S.A.S., listo para reemplazar en tu repositorio pamr-23/CIED.   
+!DOCTYPE html.txt
+
+Cambios incluidos en este index.html
+Impresión PDF en 1 página (@media print): usa body > * { display: none !important; } y muestra únicamente body > #modalResumen (ocultando .no-print), evitando saltos a páginas extra y eliminando la necesidad de duplicar el DOM en #print-resumen.   
+!DOCTYPE html.txt
+
+Fechas oficiales del ciclo (actualizarFechasCiclo()): busca el ciclo por valor en catParametros.Ciclo (con respaldo por índice), normaliza las fechas ISO desde Parametros, fuerza las fechas oficiales al cambiar de ciclo (permitiendo edición manual con dataset.userEdited y un botón Oficial para restaurarlas) y evita rangos invertidos.
+
+Cálculo de capacidad blindado (calcularCapacidadCiclo()): valida del <= al antes de iterar días hábiles, muestra alerta visual si las fechas están invertidas (días hábiles = 0, capacidad = 0.0 h), descuenta fines de semana y Festivos de Parametros en hora local (sin desfases UTC), y usa 8.4 h/punto.   
+!DOCTYPE html.txt
+
+Select de Rol exacto: mantiene únicamente las 2 opciones requeridas (Equipo de Desarrollo Técnico y Líder de Área / Coordinador).   
+!DOCTYPE html.txt
+
+Compatibilidad con Operacion.gs: conserva la URL de producción en WEBHOOK_URL, envía { etapa: 'Planeacion', record: datosPlaneacion } con horas_plan calculadas por entregable y muestra los ID_Tarea generados al guardar.   
+!DOCTYPE html.txt
+
+Importante antes de probar el doPost
+En el archivo codigo.gs.txt que adjuntaste todavía aparece la lógica anterior (SHEET_ENTRADA = 'Entrada_Datos'). Asegúrate de que en Google Apps Script esté desplegado y activo tu nuevo Operacion.gs (el que escribe en la hoja Planeacion y genera C{ciclo}-{Cod_Producto}-{secuencia}), y verifica que la URL /exec de esa implementación coincida con WEBHOOK_URL en index.html.   
+codigo.gs.txt
++ 1
+
+¿Quieres que revisemos juntos Operacion.gs o continuamos con el paso 2 (seguimiento.html)?
+
+
+
+
+
+
+
+Gemini es una IA y puede cometer errores.
+
+Analizando
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -254,37 +574,87 @@
       }
     }
 
+    /* Impresión limpia en 1 página eliminando el flujo del resto del DOM */
     @media print {
-      @page { margin: 14mm; size: auto; }
-      body, html {
+      @page {
+        margin: 10mm;
+        size: letter portrait;
+      }
+      html, body {
         background: #ffffff !important;
+        background-image: none !important;
         color: #000000 !important;
         font-family: Arial, Helvetica, sans-serif !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
       }
-      body * { visibility: hidden !important; }
-      #print-resumen, #print-resumen * {
-        visibility: visible !important;
-        color: #000000 !important;
+      body > * {
+        display: none !important;
+      }
+      body > #modalResumen {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
         background: #ffffff !important;
-        border-color: #000000 !important;
-        box-shadow: none !important;
-        filter: grayscale(100%) contrast(120%) !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
       }
-      #print-resumen {
+      #modalResumen > div {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+      }
+      #modalResumen .no-print {
+        display: none !important;
+      }
+      #resumen-contenido {
         display: block !important;
         position: static !important;
         padding: 0 !important;
         margin: 0 !important;
         width: 100% !important;
-        max-width: 100% !important;
+        max-height: none !important;
+        height: auto !important;
         overflow: visible !important;
-        background: #ffffff !important;
+        font-size: 10.5px !important;
+        line-height: 1.3 !important;
+        color: #000000 !important;
       }
-      #print-resumen table {
+      #resumen-contenido * {
+        color: #000000 !important;
+        box-shadow: none !important;
+      }
+      #resumen-contenido table {
+        margin-bottom: 10px !important;
+        font-size: 10px !important;
         page-break-inside: avoid;
       }
-      #print-resumen .resumen-proyecto,
-      #print-resumen .resumen-entregable {
+      #resumen-contenido td {
+        padding: 3px 6px 3px 0 !important;
+      }
+      #resumen-contenido .resumen-proyecto {
+        margin-bottom: 8px !important;
+        padding: 6px 8px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      #resumen-contenido .resumen-entregable {
+        margin-bottom: 4px !important;
+        padding: 4px 6px !important;
         break-inside: avoid;
         page-break-inside: avoid;
       }
@@ -315,11 +685,16 @@
         </div>
       </div>
 
-      <div class="hidden lg:flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-xs">
-        <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
-        <div>
-          <div class="font-semibold text-white">Sincronización Activa</div>
-          <div class="text-cyan-100/80">Conectado a Google Sheets</div>
+      <div class="flex items-center gap-3">
+        <a href="seguimiento.html" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/20 text-white transition">
+          <span>Ir a Seguimiento →</span>
+        </a>
+        <div class="hidden lg:flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-xs">
+          <div id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-300 animate-pulse"></div>
+          <div>
+            <div id="status-title" class="font-semibold text-white">Conectando...</div>
+            <div id="status-sub" class="text-cyan-100/80">CIED_METRICAS</div>
+          </div>
         </div>
       </div>
     </div>
@@ -402,7 +777,10 @@
               </div>
 
               <div data-field-wrap>
-                <label for="del" class="block text-xs font-bold text-cied-ink mb-1.5">Del (Fecha Inicio) *</label>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="del" class="block text-xs font-bold text-cied-ink">Del (Fecha Inicio) *</label>
+                  <button type="button" onclick="restaurarFechasCiclo()" class="text-[11px] font-semibold text-cied-teal hover:underline cursor-pointer" title="Restaurar fechas oficiales del ciclo">Oficial</button>
+                </div>
                 <input type="date" id="del" required class="field-input" />
                 <p class="field-error-msg" data-error-for="del">Indica la fecha de inicio.</p>
               </div>
@@ -410,7 +788,7 @@
               <div data-field-wrap>
                 <label for="al" class="block text-xs font-bold text-cied-ink mb-1.5">Al (Fecha Fin) *</label>
                 <input type="date" id="al" required class="field-input" />
-                <p class="field-error-msg" data-error-for="al">Indica la fecha de fin.</p>
+                <p class="field-error-msg" data-error-for="al">Indica la fecha de fin (debe ser ≥ inicio).</p>
               </div>
 
               <div data-field-wrap>
@@ -420,12 +798,27 @@
               </div>
             </div>
 
+            <div id="alerta-fechas" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
+              Las fechas del ciclo están invertidas (Fecha Inicio es posterior a Fecha Fin). Corrige el rango para calcular la capacidad.
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
               <div data-field-wrap>
                 <label for="especialidad" class="block text-xs font-bold text-cied-ink mb-1.5">Especialidad Principal *</label>
                 <select id="especialidad" required class="field-input bg-white">
                   <option value="">Selecciona...</option>
-                  <option>HIDRÁULICA</option><option>GEOAMBIENTE</option><option>ESTRUCTURAL</option><option>PRESUPUESTOS</option><option>AT - DIBUJO</option><option>AT - TOPOGRAFÍA</option><option>AT - GST</option><option>AT - INGENIERIA BASE</option><option>VIABILIZACIÓN</option><option>GESTORA DE PROYECTOS</option><option>EXTERNO/PROVEEDOR</option><option>OTRA</option>
+                  <option>HIDRÁULICA</option>
+                  <option>GEOAMBIENTE</option>
+                  <option>ESTRUCTURAL</option>
+                  <option>PRESUPUESTOS</option>
+                  <option>AT - DIBUJO</option>
+                  <option>AT - TOPOGRAFÍA</option>
+                  <option>AT - GST</option>
+                  <option>AT - INGENIERIA BASE</option>
+                  <option>VIABILIZACIÓN</option>
+                  <option>GESTORA DE PROYECTOS</option>
+                  <option>EXTERNO/PROVEEDOR</option>
+                  <option>OTRA</option>
                 </select>
                 <p class="field-error-msg" data-error-for="especialidad">Selecciona tu especialidad principal.</p>
               </div>
@@ -433,8 +826,8 @@
               <div data-field-wrap>
                 <label for="rol" class="block text-xs font-bold text-cied-ink mb-1.5">Mi Rol en el Ciclo *</label>
                 <select id="rol" required class="field-input bg-white">
-                  <option>Equipo de Desarrollo Técnico</option>
-                  <option>Líder de Área / Coordinador</option>
+                  <option value="Equipo de Desarrollo Técnico">Equipo de Desarrollo Técnico</option>
+                  <option value="Líder de Área / Coordinador">Líder de Área / Coordinador</option>
                 </select>
                 <p class="field-error-msg" data-error-for="rol">Selecciona tu rol en el ciclo.</p>
               </div>
@@ -473,7 +866,7 @@
             </div>
 
             <p class="text-xs text-cied-muted leading-relaxed">
-              Los días hábiles y la capacidad se calculan automáticamente según el calendario del ciclo (Parametros) y los festivos.
+              1 punto = 1 día-persona (<span id="lbl-horas-dia" class="font-bold text-cied-ink">8.4</span> horas). Los días hábiles y la capacidad se calculan automáticamente excluyendo fines de semana y festivos.
             </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-cied-surface p-4 rounded-2xl border border-slate-200/80">
@@ -613,102 +1006,257 @@
     </div>
   </div>
 
-  <div id="print-resumen" class="hidden"></div>
-
   <script>
+    // URL de producción (Operacion.gs)
     const WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzT_4Vsxy-NlCGjc3_5FJpNf7ZCYamzrgZ1QPzneeHNCQD5Uj1_Olzd5uadCPQDx3Bh4g/exec';
+
     let catContratos = {};
     let catProfesionales = [];
     let catParametros = {};
     let contadorProyectos = 0;
     let datosPlaneacion = {};
 
+    function hoyISO() {
+      const h = new Date();
+      const y = h.getFullYear();
+      const m = String(h.getMonth() + 1).padStart(2, '0');
+      const d = String(h.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function normalizarFechaISO(valor) {
+      if (!valor) return '';
+      if (valor instanceof Date && !isNaN(valor.getTime())) {
+        const y = valor.getFullYear();
+        const m = String(valor.getMonth() + 1).padStart(2, '0');
+        const d = String(valor.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      const txt = String(valor).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(txt)) return txt.slice(0, 10);
+      const dmy = txt.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+      const parsed = new Date(txt);
+      if (!isNaN(parsed.getTime())) {
+        return parsed.toISOString().slice(0, 10);
+      }
+      return '';
+    }
+
+    function parseFechaLocal(ymd) {
+      if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
+      const [y, m, d] = ymd.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function actualizarEstadoConexion(ok, subtexto) {
+      const dot = document.getElementById('status-dot');
+      const title = document.getElementById('status-title');
+      const sub = document.getElementById('status-sub');
+      if (!dot || !title || !sub) return;
+      if (ok) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        title.textContent = 'Sincronización Activa';
+        sub.textContent = subtexto || 'Conectado a CIED_METRICAS';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+        title.textContent = 'Error de Conexión';
+        sub.textContent = subtexto || 'Revisa WEBHOOK_URL';
+      }
+    }
+
     async function cargarCatalogos() {
       try {
         const res = await fetch(WEBHOOK_URL);
         const data = await res.json();
-        if(!data.ok) throw new Error(data.error || 'Error desconocido');
+        if (!data.ok) throw new Error(data.error || 'Error desconocido al leer catálogos');
+
         catContratos = data.contratos || {};
         catProfesionales = data.profesionales || [];
         catParametros = data.parametros || {};
 
+        const horasDia = parseFloat((catParametros.Valor || catParametros.Horas_por_dia || ['8.4'])[0]) || 8.4;
+        const lblHoras = document.getElementById('lbl-horas-dia');
+        if (lblHoras) lblHoras.textContent = horasDia;
+
         const selProf = document.getElementById('nombre');
         selProf.innerHTML = '<option value="">Selecciona tu nombre...</option>';
         catProfesionales.forEach(p => {
-          selProf.innerHTML += `<option value="${p.nombre}" data-area="${p.area}">${p.nombre}</option>`;
+          const opt = document.createElement('option');
+          opt.value = p.nombre;
+          opt.textContent = p.nombre;
+          opt.setAttribute('data-area', p.area || '');
+          selProf.appendChild(opt);
         });
 
         const selCiclo = document.getElementById('ciclo');
         selCiclo.innerHTML = '<option value="">Selecciona el ciclo...</option>';
         const ciclos = catParametros.Ciclo || [];
-        ciclos.forEach(c => {
-          selCiclo.innerHTML += `<option value="${c}">Ciclo ${c}</option>`;
+        ciclos.forEach((c, idx) => {
+          const ini = normalizarFechaISO((catParametros.Inicio || [])[idx]);
+          const fin = normalizarFechaISO((catParametros.Fin || [])[idx]);
+          const opt = document.createElement('option');
+          opt.value = String(c);
+          opt.textContent = (ini && fin) ? `Ciclo ${c} (${ini} → ${fin})` : `Ciclo ${c}`;
+          selCiclo.appendChild(opt);
         });
 
-        addProyecto();
+        const fechaPlanInput = document.getElementById('fecha_plan');
+        if (fechaPlanInput && !fechaPlanInput.value) {
+          fechaPlanInput.value = hoyISO();
+        }
+
+        if (document.querySelectorAll('.proyecto-card').length === 0) {
+          addProyecto();
+        }
+
+        actualizarEstadoConexion(true, `${catProfesionales.length} prof · ${ciclos.length} ciclos`);
         calcularCapacidadCiclo();
         sincronizarUI();
       } catch (e) {
-        console.error(e);
-        alert('Error cargando catálogos: ' + e.message);
+        console.error('Error cargando catálogos:', e);
+        actualizarEstadoConexion(false, e.message);
+        alert('Error cargando catálogos desde Google Sheets: ' + e.message);
       }
     }
 
     function actualizarArea(sel) {
-      const area = sel.options[sel.selectedIndex].getAttribute('data-area');
-      if(area) {
+      const opt = sel.options[sel.selectedIndex];
+      const area = opt ? opt.getAttribute('data-area') : '';
+      if (area) {
         const selEsp = document.getElementById('especialidad');
-        for(let i=0; i<selEsp.options.length; i++){
-          if(selEsp.options[i].value === area || selEsp.options[i].text === area){ selEsp.selectedIndex = i; break; }
+        const areaNorm = area.trim().toUpperCase();
+        for (let i = 0; i < selEsp.options.length; i++) {
+          if (selEsp.options[i].value.toUpperCase() === areaNorm || selEsp.options[i].text.toUpperCase() === areaNorm) {
+            selEsp.selectedIndex = i;
+            validarCampo(selEsp);
+            break;
+          }
         }
       }
       sincronizarUI();
     }
 
-    function actualizarFechasCiclo() {
+    function obtenerFechasOficialesCiclo(cicloVal) {
+      const ciclos = (catParametros.Ciclo || []).map(String);
+      let idx = ciclos.indexOf(String(cicloVal));
+      if (idx < 0) {
+        const num = parseInt(cicloVal, 10);
+        if (!isNaN(num)) idx = num - 1;
+      }
+      const inicioRaw = idx >= 0 ? (catParametros.Inicio || [])[idx] : '';
+      const finRaw = idx >= 0 ? (catParametros.Fin || [])[idx] : '';
+      return {
+        inicio: normalizarFechaISO(inicioRaw),
+        fin: normalizarFechaISO(finRaw)
+      };
+    }
+
+    function actualizarFechasCiclo(forzar = true) {
       const ciclo = document.getElementById('ciclo').value;
-      const inicio = (catParametros.Inicio || [])[parseInt(ciclo, 10) - 1];
-      const fin = (catParametros.Fin || [])[parseInt(ciclo, 10) - 1];
       const delInput = document.getElementById('del');
       const alInput = document.getElementById('al');
-      if(inicio && !delInput.value) delInput.value = inicio.split('T')[0];
-      if(fin && !alInput.value) alInput.value = fin.split('T')[0];
+      if (!ciclo) {
+        calcularCapacidadCiclo();
+        sincronizarUI();
+        return;
+      }
+
+      const { inicio, fin } = obtenerFechasOficialesCiclo(ciclo);
+      // Al cambiar de ciclo, forzamos las fechas oficiales de Parametros (a menos que se indique no forzar y ya hayan sido editadas manualmente)
+      if (forzar || !delInput.dataset.userEdited) {
+        if (inicio) {
+          delInput.value = inicio;
+          delete delInput.dataset.userEdited;
+        }
+      }
+      if (forzar || !alInput.dataset.userEdited) {
+        if (fin) {
+          alInput.value = fin;
+          delete alInput.dataset.userEdited;
+        }
+      }
+
+      // Si quedaron invertidas (inicio > fin), corregir automáticamente usando el fin oficial o igualando a inicio
+      if (delInput.value && alInput.value && delInput.value > alInput.value) {
+        alInput.value = (fin && fin >= delInput.value) ? fin : delInput.value;
+      }
+
+      validarCampo(delInput);
+      validarCampo(alInput);
       calcularCapacidadCiclo();
       sincronizarUI();
     }
 
+    function restaurarFechasCiclo() {
+      const delInput = document.getElementById('del');
+      const alInput = document.getElementById('al');
+      if (delInput) delete delInput.dataset.userEdited;
+      if (alInput) delete alInput.dataset.userEdited;
+      actualizarFechasCiclo(true);
+    }
+
     function calcularCapacidadCiclo() {
-      const inicio = document.getElementById('del').value;
-      const fin = document.getElementById('al').value;
-      if(!inicio || !fin) {
-        aplicarEstilosCapacidad(0, 0, 0, 0);
-        return;
-      }
+      const delInput = document.getElementById('del');
+      const alInput = document.getElementById('al');
+      const alertaFechas = document.getElementById('alerta-fechas');
+      const inicio = delInput ? delInput.value : '';
+      const fin = alInput ? alInput.value : '';
 
-      const d1 = new Date(inicio), d2 = new Date(fin);
-      const festivos = (catParametros.Festivos || []).map(f => f.split('T')[0]);
-      let dias = 0;
-      for(let d = new Date(d1); d <= d2; d.setDate(d.getDate() + 1)) {
-        const ymd = d.toISOString().split('T')[0];
-        const dow = d.getDay();
-        if(dow !== 0 && dow !== 6 && !festivos.includes(ymd)) dias++;
-      }
-      const horasPorDia = parseFloat((catParametros.Valor || ['8.4'])[0]) || 8.4;
-      const capacidad = dias * horasPorDia;
-
-      document.getElementById('dias_habiles').value = dias;
-      document.getElementById('capacidad_ciclo').value = capacidad.toFixed(1) + ' h';
-
+      const horasPorDia = parseFloat((catParametros.Valor || catParametros.Horas_por_dia || ['8.4'])[0]) || 8.4;
       let planificadas = 0;
       document.querySelectorAll('.ent-puntos').forEach(inp => {
         planificadas += (parseFloat(inp.value) || 0) * horasPorDia;
       });
       document.getElementById('horas_plan').value = planificadas.toFixed(1) + ' h';
 
+      if (!inicio || !fin) {
+        if (alertaFechas) alertaFechas.classList.add('hidden');
+        document.getElementById('dias_habiles').value = '0';
+        document.getElementById('capacidad_ciclo').value = '0.0 h';
+        aplicarEstilosCapacidad(0, 0, planificadas, 0);
+        return;
+      }
+
+      const d1 = parseFechaLocal(inicio);
+      const d2 = parseFechaLocal(fin);
+
+      // Validación de fechas invertidas (inicio > fin)
+      if (!d1 || !d2 || d1 > d2) {
+        if (alertaFechas) alertaFechas.classList.remove('hidden');
+        if (alInput) alInput.classList.add('is-invalid');
+        document.getElementById('dias_habiles').value = '0';
+        document.getElementById('capacidad_ciclo').value = '0.0 h';
+        document.querySelector('#tanque i').style.width = '0%';
+        document.querySelector('#tanque b').textContent = 'Fechas invertidas (Inicio > Fin)';
+        aplicarEstilosCapacidad(0, 0, planificadas, 0);
+        return;
+      }
+
+      if (alertaFechas) alertaFechas.classList.add('hidden');
+
+      const festivos = (catParametros.Festivos || catParametros.Festivo || [])
+        .map(normalizarFechaISO)
+        .filter(Boolean);
+
+      let dias = 0;
+      for (let d = new Date(d1.getTime()); d <= d2; d.setDate(d.getDate() + 1)) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const ymd = `${y}-${m}-${day}`;
+        const dow = d.getDay();
+        if (dow !== 0 && dow !== 6 && !festivos.includes(ymd)) dias++;
+      }
+
+      const capacidad = dias * horasPorDia;
+      document.getElementById('dias_habiles').value = dias;
+      document.getElementById('capacidad_ciclo').value = capacidad.toFixed(1) + ' h';
+
       const pct = capacidad > 0 ? Math.min(100, Math.round((planificadas / capacidad) * 100)) : 0;
       const pctReal = capacidad > 0 ? Math.round((planificadas / capacidad) * 100) : 0;
       document.querySelector('#tanque i').style.width = pct + '%';
-      document.querySelector('#tanque b').textContent = 'Ocupación del ciclo: ' + pct + ' %';
+      document.querySelector('#tanque b').textContent = 'Ocupación del ciclo: ' + pctReal + ' %';
 
       aplicarEstilosCapacidad(pctReal, capacidad, planificadas, dias);
     }
@@ -774,7 +1322,7 @@
       div.className = 'proyecto-card anim-enter bg-amber-50/40 border border-amber-300/80 rounded-2xl p-4 sm:p-5 relative space-y-4 shadow-xs';
       div.setAttribute('data-proyecto', contadorProyectos);
       let optionsContratos = '<option value="">Selecciona contrato...</option>';
-      for (let c in catContratos) optionsContratos += `<option value="${c}">${c}</option>`;
+      for (let c in catContratos) optionsContratos += `<option value="${escaparHtml(c)}">${escaparHtml(c)}</option>`;
       div.innerHTML = `
         <button type="button" onclick="animarRemocion(this.closest('.proyecto-card'))" title="Eliminar proyecto" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center border border-rose-200 transition cursor-pointer">✕</button>
         <div class="flex items-center gap-3 mb-1 pr-8">
@@ -816,8 +1364,10 @@
       const card = selContrato.closest('.proyecto-card');
       const selProd = card.querySelector('.proy-producto');
       selProd.innerHTML = '<option value="">Selecciona producto...</option>';
-      if(catContratos[selContrato.value]) {
-        for(let prod in catContratos[selContrato.value]) selProd.innerHTML += `<option value="${prod}">${prod}</option>`;
+      if (catContratos[selContrato.value]) {
+        for (let prod in catContratos[selContrato.value]) {
+          selProd.innerHTML += `<option value="${escaparHtml(prod)}">${escaparHtml(prod)}</option>`;
+        }
       }
       const selComp = card.querySelector('.proy-componente');
       if (selComp) selComp.innerHTML = '<option value="">Selecciona producto primero...</option>';
@@ -830,38 +1380,41 @@
       const contrato = card.querySelector('.proy-contrato').value;
       const producto = selProducto.value;
       selComp.innerHTML = '<option value="">Selecciona componente...</option>';
-      if(catContratos[contrato] && catContratos[contrato][producto]) {
-        catContratos[contrato][producto].forEach(comp => { selComp.innerHTML += `<option value="${comp}">${comp}</option>`; });
+      if (catContratos[contrato] && catContratos[contrato][producto]) {
+        catContratos[contrato][producto].forEach(comp => {
+          selComp.innerHTML += `<option value="${escaparHtml(comp)}">${escaparHtml(comp)}</option>`;
+        });
       }
       sincronizarUI();
     }
 
     function addEntregable(btn) {
-      const contenedor = btn.closest('.bg-white').querySelector('.entregables-container');
+      const contenedor = btn.closest('.bg-white, .componente-extra').querySelector('.entregables-container');
+      const fechaFinDefault = document.getElementById('al')?.value || '';
       const div = document.createElement('div');
       div.className = 'entregable-row anim-enter grid grid-cols-1 md:grid-cols-4 gap-2.5 bg-cied-surface p-3 rounded-xl border-l-4 border-l-cied-teal border border-slate-200/70 relative items-start';
       div.innerHTML = `
         <button type="button" onclick="animarRemocion(this.parentElement)" title="Eliminar entregable" class="absolute -top-2 -right-2 bg-rose-500 hover:bg-rose-600 text-white rounded-full w-5 h-5 text-[10px] font-bold flex items-center justify-center shadow-xs transition cursor-pointer">✕</button>
         <div data-field-wrap>
-          <input type="text" class="ent-nombre field-input py-1.5 px-2.5 text-xs bg-white" placeholder="Nombre del entregable" required />
+          <input type="text" class="ent-nombre field-input py-1.5 px-2.5 text-xs bg-white" placeholder="Nombre del entregable *" required />
           <p class="field-error-msg">Requerido.</p>
         </div>
         <div data-field-wrap>
-          <input type="text" class="ent-sirve field-input py-1.5 px-2.5 text-xs bg-white" placeholder="¿Quién lo usa?" required />
+          <input type="text" class="ent-sirve field-input py-1.5 px-2.5 text-xs bg-white" placeholder="¿Quién lo usa? *" required />
           <p class="field-error-msg">Requerido.</p>
         </div>
         <div data-field-wrap>
-          <input type="text" class="ent-criterio field-input py-1.5 px-2.5 text-xs bg-white" placeholder="¿Cuándo está terminado?" required />
+          <input type="text" class="ent-criterio field-input py-1.5 px-2.5 text-xs bg-white" placeholder="¿Cuándo está terminado? *" required />
           <p class="field-error-msg">Requerido.</p>
         </div>
         <div class="grid grid-cols-2 gap-1.5">
           <div data-field-wrap>
-            <input type="date" class="ent-fecha field-input py-1.5 px-2 text-xs bg-white" required />
+            <input type="date" class="ent-fecha field-input py-1.5 px-2 text-xs bg-white" value="${escaparHtml(fechaFinDefault)}" required />
             <p class="field-error-msg">Fecha req.</p>
           </div>
           <div data-field-wrap>
-            <input type="number" class="ent-puntos field-input py-1.5 px-2 text-xs bg-white" placeholder="Puntos" min="0" step="0.5" oninput="calcularCapacidadCiclo(); sincronizarUI();" />
-            <p class="field-error-msg">Inválido.</p>
+            <input type="number" class="ent-puntos field-input py-1.5 px-2 text-xs bg-white" placeholder="Pts *" min="0.5" step="0.5" required oninput="calcularCapacidadCiclo(); sincronizarUI();" />
+            <p class="field-error-msg">Pts &gt; 0.</p>
           </div>
         </div>
       `;
@@ -888,8 +1441,10 @@
       const contrato = card.querySelector('.proy-contrato').value;
       const producto = card.querySelector('.proy-producto').value;
       const selExtra = div.querySelector('.comp-extra-select');
-      if(catContratos[contrato] && catContratos[contrato][producto]) {
-        catContratos[contrato][producto].forEach(c => { selExtra.innerHTML += `<option value="${c}">${c}</option>`; });
+      if (catContratos[contrato] && catContratos[contrato][producto]) {
+        catContratos[contrato][producto].forEach(c => {
+          selExtra.innerHTML += `<option value="${escaparHtml(c)}">${escaparHtml(c)}</option>`;
+        });
       }
       container.appendChild(div);
       addEntregable(div.querySelector('button'));
@@ -911,12 +1466,21 @@
       const esRequerido = campo.hasAttribute('required');
       const valor = (campo.value || '').trim();
       let valido = true;
-      if (esRequerido && !valor) valido = false;
-      else if (campo.type === 'number' && valor !== '') {
+
+      if (esRequerido && !valor) {
+        valido = false;
+      } else if (campo.type === 'number' && valor !== '') {
         const num = parseFloat(valor);
         const min = campo.hasAttribute('min') ? parseFloat(campo.getAttribute('min')) : -Infinity;
         if (isNaN(num) || num < min) valido = false;
+      } else if ((campo.id === 'del' || campo.id === 'al') && valor !== '') {
+        const delVal = document.getElementById('del')?.value;
+        const alVal = document.getElementById('al')?.value;
+        if (delVal && alVal && delVal > alVal) {
+          valido = false;
+        }
       }
+
       campo.classList.toggle('is-invalid', !valido);
       const wrap = campo.closest('[data-field-wrap]');
       if (wrap) {
@@ -933,6 +1497,9 @@
       form.querySelectorAll('input[required], select[required], textarea[required], input[type="number"]').forEach(campo => {
         if (!validarCampo(campo)) todoValido = false;
       });
+      const delVal = document.getElementById('del')?.value;
+      const alVal = document.getElementById('al')?.value;
+      if (delVal && alVal && delVal > alVal) todoValido = false;
       return todoValido;
     }
 
@@ -957,11 +1524,6 @@
         alert('Primero revisa el resumen antes de imprimir.');
         return;
       }
-      const resumen = document.getElementById('resumen-contenido');
-      const contenidoImprimible = document.getElementById('print-resumen');
-      if (resumen && contenidoImprimible) {
-        contenidoImprimible.innerHTML = resumen.innerHTML;
-      }
       window.print();
     }
 
@@ -983,35 +1545,53 @@
         const compPrincipal = blk.querySelector('.proy-componente').value;
         const entregablesPrincipal = [];
         blk.querySelector('.bg-white .entregables-container').querySelectorAll('.entregable-row').forEach(row => {
-          const nom = row.querySelector('.ent-nombre').value;
-          if(nom) entregablesPrincipal.push({
+          const nom = row.querySelector('.ent-nombre').value.trim();
+          if (nom) entregablesPrincipal.push({
             nombre: nom,
-            sirve: row.querySelector('.ent-sirve').value,
-            criterio: row.querySelector('.ent-criterio').value,
+            sirve: row.querySelector('.ent-sirve').value.trim(),
+            criterio: row.querySelector('.ent-criterio').value.trim(),
             fecha: row.querySelector('.ent-fecha').value,
             puntos: parseFloat(row.querySelector('.ent-puntos').value) || 0
           });
         });
-        if(compPrincipal && entregablesPrincipal.length > 0) proyectos.push({ contrato, producto, componente: compPrincipal, entregables: entregablesPrincipal });
+        if (compPrincipal && entregablesPrincipal.length > 0) {
+          proyectos.push({ contrato, producto, componente: compPrincipal, entregables: entregablesPrincipal });
+        }
 
         blk.querySelectorAll('.componente-extra').forEach(compBlock => {
           const compExtra = compBlock.querySelector('.comp-extra-select').value;
           const entregablesExtra = [];
           compBlock.querySelectorAll('.entregable-row').forEach(row => {
-            const nom = row.querySelector('.ent-nombre').value;
-            if(nom) entregablesExtra.push({
+            const nom = row.querySelector('.ent-nombre').value.trim();
+            if (nom) entregablesExtra.push({
               nombre: nom,
-              sirve: row.querySelector('.ent-sirve').value,
-              criterio: row.querySelector('.ent-criterio').value,
+              sirve: row.querySelector('.ent-sirve').value.trim(),
+              criterio: row.querySelector('.ent-criterio').value.trim(),
               fecha: row.querySelector('.ent-fecha').value,
               puntos: parseFloat(row.querySelector('.ent-puntos').value) || 0
             });
           });
-          if(compExtra && entregablesExtra.length > 0) proyectos.push({ contrato, producto, componente: compExtra, entregables: entregablesExtra });
+          if (compExtra && entregablesExtra.length > 0) {
+            proyectos.push({ contrato, producto, componente: compExtra, entregables: entregablesExtra });
+          }
         });
       });
 
-      if(proyectos.length === 0) return alert("Debes agregar al menos un proyecto con un entregable.");
+      if (proyectos.length === 0) return alert('Debes agregar al menos un proyecto con un entregable.');
+
+      const horasPorDia = parseFloat((catParametros.Valor || catParametros.Horas_por_dia || ['8.4'])[0]) || 8.4;
+      let totalPuntos = 0;
+      let totalHorasPlan = 0;
+      proyectos.forEach(p => {
+        p.entregables.forEach(ent => {
+          totalPuntos += ent.puntos;
+          ent.horas_plan = Number((ent.puntos * horasPorDia).toFixed(2));
+          totalHorasPlan += ent.horas_plan;
+        });
+      });
+
+      const capacidad = parseFloat(document.getElementById('capacidad_ciclo').value.replace(' h', '')) || 0;
+      const pctOcupacion = capacidad > 0 ? Math.round((totalHorasPlan / capacidad) * 100) : 0;
 
       datosPlaneacion = {
         nombre: document.getElementById('nombre').value,
@@ -1022,71 +1602,56 @@
         especialidad: document.getElementById('especialidad').value,
         rol: document.getElementById('rol').value,
         proyectos: proyectos,
-        dias_habiles: document.getElementById('dias_habiles').value,
-        capacidad_total: document.getElementById('capacidad_ciclo').value
+        dias_habiles: Number(document.getElementById('dias_habiles').value) || 0,
+        capacidad_total: document.getElementById('capacidad_ciclo').value,
+        horas_por_dia: horasPorDia,
+        horas_planificadas: Number(totalHorasPlan.toFixed(1)),
+        porcentaje_ocupacion: pctOcupacion,
+        insumos: []
       };
 
-      const horasPorDia = parseFloat((catParametros.Valor || ['8.4'])[0]) || 8.4;
-      let totalPuntos = 0;
-      let totalHorasPlan = 0;
-      proyectos.forEach(p => {
-        p.entregables.forEach(e => {
-          totalPuntos += e.puntos;
-          totalHorasPlan += e.puntos * horasPorDia;
-        });
-      });
-
-      const capacidad = parseFloat(datosPlaneacion.capacidad_total.replace(' h', '')) || 0;
-      const pctOcupacion = capacidad > 0 ? Math.round((totalHorasPlan / capacidad) * 100) : 0;
-      datosPlaneacion.horas_por_dia = horasPorDia;
-      datosPlaneacion.horas_planificadas = totalHorasPlan.toFixed(1);
-      datosPlaneacion.porcentaje_ocupacion = pctOcupacion;
-
       let html = `
-        <div style="border-bottom:2px solid #14879a;padding-bottom:10px;margin-bottom:15px">
-          <h1 style="color:#14879a;font-size:18px;margin:0;font-weight:bold">CIED Ingeniería S.A.S.</h1>
-          <p style="font-size:12px;color:#666;margin:4px 0 0 0">Ficha Guía de Actividades · Formato CC-F01</p>
+        <div style="border-bottom:2px solid #14879a;padding-bottom:8px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div>
+            <h1 style="color:#14879a;font-size:17px;margin:0;font-weight:bold">CIED Ingeniería S.A.S.</h1>
+            <p style="font-size:11px;color:#666;margin:2px 0 0 0">Ficha Guía de Actividades · Formato CC-F01 (Fase de Planificación)</p>
+          </div>
+          <img src="LOGO.jpg" alt="CIED" style="height:36px;width:auto;object-fit:contain" />
         </div>
-        <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:12px">
-          <tr><td style="padding:5px 8px 5px 0;width:180px;border-bottom:1px solid #ddd"><strong>Profesional:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.nombre)}</td></tr>
-          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Ciclo:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">Ciclo ${escaparHtml(datosPlaneacion.ciclo)}</td></tr>
-          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Especialidad principal:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.especialidad)}</td></tr>
-          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Rol:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.rol)}</td></tr>
-          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Fecha de planificación:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(formatearFecha(datosPlaneacion.fecha_plan))}</td></tr>
-          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Rango del ciclo:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">Del ${escaparHtml(formatearFecha(datosPlaneacion.fecha_inicio))} al ${escaparHtml(formatearFecha(datosPlaneacion.fecha_fin))}</td></tr>
-          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Días hábiles:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.dias_habiles)}</td></tr>
-          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Capacidad del ciclo:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.capacidad_total)}</td></tr>
-          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Horas planificadas:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${totalHorasPlan.toFixed(1)} h (${totalPuntos} pts)</td></tr>
-          <tr><td style="padding:5px 8px 5px 0"><strong>% de ocupación:</strong></td><td style="padding:5px 0">${pctOcupacion} %</td></tr>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:14px;font-size:12px">
+          <tr><td style="padding:4px 8px 4px 0;width:170px;border-bottom:1px solid #ddd"><strong>Profesional:</strong></td><td style="padding:4px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.nombre)}</td></tr>
+          <tr><td style="padding:4px 8px 4px 0;border-bottom:1px solid #ddd"><strong>Ciclo:</strong></td><td style="padding:4px 0;border-bottom:1px solid #ddd">Ciclo ${escaparHtml(datosPlaneacion.ciclo)} (Del ${escaparHtml(formatearFecha(datosPlaneacion.fecha_inicio))} al ${escaparHtml(formatearFecha(datosPlaneacion.fecha_fin))})</td></tr>
+          <tr><td style="padding:4px 8px 4px 0;border-bottom:1px solid #ddd"><strong>Área / Rol:</strong></td><td style="padding:4px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.especialidad)} · ${escaparHtml(datosPlaneacion.rol)}</td></tr>
+          <tr><td style="padding:4px 8px 4px 0;border-bottom:1px solid #ddd"><strong>Fecha planificación:</strong></td><td style="padding:4px 0;border-bottom:1px solid #ddd">${escaparHtml(formatearFecha(datosPlaneacion.fecha_plan))}</td></tr>
+          <tr><td style="padding:4px 8px 4px 0;border-bottom:1px solid #ddd"><strong>Capacidad del ciclo:</strong></td><td style="padding:4px 0;border-bottom:1px solid #ddd">${escaparHtml(datosPlaneacion.dias_habiles)} días hábiles · ${escaparHtml(datosPlaneacion.capacidad_total)}</td></tr>
+          <tr><td style="padding:4px 8px 4px 0"><strong>Carga planificada:</strong></td><td style="padding:4px 0">${totalHorasPlan.toFixed(1)} h (${totalPuntos} pts) · <strong>${pctOcupacion} % ocupación</strong></td></tr>
         </table>
-        <h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px;margin-bottom:12px">Proyectos y Entregables</h2>
-        <p style="font-size:11px;margin:0 0 10px 0"><strong>Total:</strong> ${proyectos.length} componente(s) y ${proyectos.reduce((total, proyecto) => total + proyecto.entregables.length, 0)} entregable(s)</p>
+        <h2 style="color:#14879a;font-size:13px;border-bottom:1px solid #ccc;padding-bottom:4px;margin-bottom:10px">
+          Proyectos y Entregables (${proyectos.length} componente(s) · ${proyectos.reduce((t, p) => t + p.entregables.length, 0)} entregable(s))
+        </h2>
       `;
 
       proyectos.forEach((p, proyectoIndex) => {
-        html += `<div class="resumen-proyecto" style="margin-bottom:15px;border:1px solid #bbb;border-left:4px solid #f29f05;padding:10px">
-          <p style="margin:0;font-size:13px"><strong>Proyecto / componente ${proyectoIndex + 1}</strong></p>
-          <p style="margin:4px 0;font-size:12px"><strong>Contrato:</strong> ${escaparHtml(p.contrato)}</p>
-          <p style="margin:2px 0;font-size:12px"><strong>Producto:</strong> ${escaparHtml(p.producto)}</p>
-          <p style="margin:2px 0 8px 0;font-size:12px"><strong>Componente:</strong> ${escaparHtml(p.componente)}</p>
-          <div style="font-size:12px">`;
-        p.entregables.forEach(e => {
-          html += `<div class="resumen-entregable" style="margin-bottom:8px;padding:7px;border-top:1px solid #ddd">
-            <p style="margin:0"><strong>Entregable:</strong> ${escaparHtml(e.nombre)}</p>
-            <p style="margin:3px 0 0 0"><strong>¿Quién lo usa?</strong> ${escaparHtml(e.sirve)}</p>
-            <p style="margin:3px 0 0 0"><strong>Criterio de terminado:</strong> ${escaparHtml(e.criterio)}</p>
-            <p style="margin:3px 0 0 0"><strong>Fecha:</strong> ${escaparHtml(formatearFecha(e.fecha))} &nbsp; <strong>Puntos:</strong> ${e.puntos} &nbsp; <strong>Horas:</strong> ${(e.puntos * horasPorDia).toFixed(1)} h</p>
+        html += `<div class="resumen-proyecto" style="margin-bottom:10px;border:1px solid #bbb;border-left:4px solid #f29f05;padding:8px">
+          <p style="margin:0 0 4px 0;font-size:12px"><strong>${proyectoIndex + 1}. ${escaparHtml(p.contrato)}</strong> — ${escaparHtml(p.producto)} / <em>${escaparHtml(p.componente)}</em></p>
+          <div style="font-size:11.5px">`;
+        p.entregables.forEach(ent => {
+          html += `<div class="resumen-entregable" style="margin-bottom:6px;padding:6px;border-top:1px solid #ddd">
+            <p style="margin:0"><strong>Entregable:</strong> ${escaparHtml(ent.nombre)}</p>
+            <p style="margin:2px 0 0 0"><strong>Quién lo usa:</strong> ${escaparHtml(ent.sirve)} &nbsp;|&nbsp; <strong>Criterio:</strong> ${escaparHtml(ent.criterio)}</p>
+            <p style="margin:2px 0 0 0"><strong>Fecha Meta:</strong> ${escaparHtml(formatearFecha(ent.fecha))} &nbsp;|&nbsp; <strong>Puntos:</strong> ${ent.puntos} &nbsp;|&nbsp; <strong>Horas Plan:</strong> ${ent.horas_plan.toFixed(1)} h</p>
           </div>`;
         });
         html += `</div></div>`;
       });
 
       document.getElementById('resumen-contenido').innerHTML = html;
-      document.getElementById('print-resumen').innerHTML = html;
       document.getElementById('modalResumen').classList.remove('hidden');
     }
 
-    function cerrarResumen() { document.getElementById('modalResumen').classList.add('hidden'); }
+    function cerrarResumen() {
+      document.getElementById('modalResumen').classList.add('hidden');
+    }
 
     function confirmarEnvio() {
       const btnEnviar = document.getElementById('btn-enviar-excel');
@@ -1108,24 +1673,32 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ etapa: 'Planeacion', record: datosPlaneacion })
       })
-      .then(res => res.json())
-      .then(data => {
-        restaurarBoton();
-        if(data.ok) {
-          alert('¡Planeación guardada exitosamente en Excel!');
-          document.getElementById('modalResumen').classList.add('hidden');
-          document.getElementById('form-planeacion').reset();
-          document.getElementById('proyectos-container').innerHTML = '';
-          contadorProyectos = 0;
-          cargarCatalogos();
-        } else {
-          alert('Error: ' + data.error);
-        }
-      })
-      .catch(err => {
-        restaurarBoton();
-        alert('Error de conexión.');
-      });
+        .then(res => res.json())
+        .then(data => {
+          restaurarBoton();
+          if (data.ok) {
+            const idsMsg = Array.isArray(data.ids) && data.ids.length
+              ? `\nIDs generados: ${data.ids.join(', ')}`
+              : '';
+            alert(`¡Planeación guardada exitosamente en CIED_METRICAS! (${data.filas || ''} tarea(s))${idsMsg}`);
+            cerrarResumen();
+            document.getElementById('form-planeacion').reset();
+            document.getElementById('proyectos-container').innerHTML = '';
+            contadorProyectos = 0;
+            const delInput = document.getElementById('del');
+            const alInput = document.getElementById('al');
+            if (delInput) delete delInput.dataset.userEdited;
+            if (alInput) delete alInput.dataset.userEdited;
+            cargarCatalogos();
+          } else {
+            alert('Error al guardar en Excel: ' + (data.error || 'Respuesta inválida'));
+          }
+        })
+        .catch(err => {
+          restaurarBoton();
+          console.error(err);
+          alert('Error de conexión con Google Apps Script: ' + err.message);
+        });
     }
 
     let sincronizando = false;
@@ -1187,8 +1760,8 @@
 
         itemsHtml += `
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div class="font-bold text-cied-ink truncate">${contrato}</div>
-            ${producto ? `<div class="text-[11px] text-cied-tealDark font-medium truncate">${producto}</div>` : ''}
+            <div class="font-bold text-cied-ink truncate">${escaparHtml(contrato)}</div>
+            ${producto ? `<div class="text-[11px] text-cied-tealDark font-medium truncate">${escaparHtml(producto)}</div>` : ''}
             <div class="flex items-center justify-between text-[11px] text-cied-muted mt-1">
               <span>${ents.length} entregable(s)</span>
               <span class="font-bold text-cied-ink tabular-nums">${ptsSum} pts</span>
@@ -1242,6 +1815,19 @@
       const form = document.getElementById('form-planeacion');
       if (!form) return;
 
+      const delInput = document.getElementById('del');
+      const alInput = document.getElementById('al');
+      [delInput, alInput].forEach(inp => {
+        if (!inp) return;
+        inp.addEventListener('change', () => {
+          inp.dataset.userEdited = 'true';
+          validarCampo(delInput);
+          validarCampo(alInput);
+          calcularCapacidadCiclo();
+          sincronizarUI();
+        });
+      });
+
       ['input', 'change'].forEach(t => {
         form.addEventListener(t, (ev) => {
           if (ev.target && ev.target.matches('input, select, textarea')) {
@@ -1270,3 +1856,5 @@
   </script>
 </body>
 </html>
+index.html
+Mostrando index.html.
