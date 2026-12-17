@@ -3,189 +3,755 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Plan de Choque - CIED</title>
+<title>Formulario de Plan de Choque CC-F01 - CIED</title>
 <style>
-  :root { --azul:#0f2537; --gris:#f1f5f9; --borde:#e2e8f0; --rojo:#be123c; --ambar:#b45309; --verde:#047857; }
+  :root {
+    --azul:#0f2537;
+    --azul-claro:#1f3a52;
+    --gris:#f1f5f9;
+    --borde:#cbd5e1;
+    --texto:#0f172a;
+    --sub:#475569;
+    --ambar:#d97706;
+    --rojo:#be123c;
+    --verde:#047857;
+  }
   * { box-sizing: border-box; }
-  body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--gris); color:#0f172a; margin:0; padding:24px; }
-  .contenedor { max-width: 900px; margin: 0 auto; background:#fff; border:1px solid var(--borde); border-radius:16px; padding:28px; }
-  h1 { font-size: 20px; color: var(--azul); margin:0 0 4px; }
-  .sub { font-size: 12px; color:#64748b; margin-bottom:20px; }
-  h2 { font-size: 15px; color: var(--azul); border-bottom:1px solid var(--borde); padding-bottom:6px; margin:24px 0 12px; }
-  label { display:block; font-size:12px; font-weight:600; margin-bottom:4px; }
-  input, select, textarea { width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; font-family:inherit; }
-  textarea { resize: vertical; }
-  .grid { display:grid; gap:12px; }
-  .g2 { grid-template-columns:1fr 1fr; }
-  .g3 { grid-template-columns:1fr 1fr 1fr; }
-  .g4 { grid-template-columns:1fr 1fr 1fr 1fr; }
-  .fila { margin-bottom:12px; }
-  .opciones label { display:flex; align-items:center; gap:6px; font-weight:400; font-size:13px; margin-bottom:6px; }
-  .opciones input { width:auto; }
-  .bloque { border:1px solid var(--borde); border-radius:12px; padding:14px; margin-bottom:12px; background:#f8fafc; }
-  .bloque.rojo { border-left:4px solid var(--rojo); }
-  .bloque.ambar { border-left:4px solid var(--ambar); }
-  .bloque.verde { border-left:4px solid var(--verde); }
-  .btn { padding:10px 18px; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; }
-  .btn-primario { background: var(--azul); color:#fff; }
-  .btn-secundario { background:#e2e8f0; color:#0f172a; }
-  .btn-rojo { background: var(--rojo); color:#fff; font-size:12px; padding:6px 10px; }
-  .acciones { display:flex; gap:10px; justify-content:flex-end; margin-top:24px; }
-  .resumen { margin-top:28px; border-top:2px dashed var(--borde); padding-top:20px; }
-  .resumen h2 { border:none; }
-  .resumen-item { display:flex; justify-content:space-between; font-size:13px; padding:6px 0; border-bottom:1px dotted var(--borde); gap:10px; }
-  .resumen-item span:first-child { color:#64748b; }
-  .resumen-item span:last-child { font-weight:700; text-align:right; }
-  .oculto { display:none; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--gris);
+    color: var(--texto);
+    margin: 0;
+    padding: 20px;
+    font-size: 13px;
+  }
+  .hoja {
+    max-width: 1050px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+  }
+  /* ENCABEZADO */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 3px solid var(--azul);
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    gap: 16px;
+  }
+  .header-left h1 {
+    font-size: 22px;
+    color: var(--azul);
+    margin: 0 0 4px;
+    font-weight: 800;
+  }
+  .header-left .tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ambar);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .header-left p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--sub);
+  }
+  .logo-box {
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 10px 18px;
+    text-align: center;
+    font-weight: 700;
+    color: #64748b;
+    font-size: 14px;
+    min-width: 140px;
+    background: #f8fafc;
+  }
+  .logo-box span {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    color: #94a3b8;
+  }
+  /* NOTA DE REFERENCIA */
+  .nota {
+    background: #fffbeb;
+    border-left: 4px solid var(--ambar);
+    border-top: 1px solid #fde68a;
+    border-right: 1px solid #fde68a;
+    border-bottom: 1px solid #fde68a;
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 12px;
+    color: #78350f;
+    margin-bottom: 18px;
+  }
+  .nota strong { color: #92400e; }
+  /* SECCIONES */
+  h2 {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--azul);
+    margin: 20px 0 10px;
+    padding-left: 8px;
+    border-left: 4px solid var(--azul-claro);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  /* TABLAS DE FORMULARIO */
+  .tabla {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+  }
+  .tabla td, .tabla th {
+    border: 1px solid var(--borde);
+    padding: 8px 10px;
+    vertical-align: top;
+    font-size: 12px;
+  }
+  .tabla th {
+    background: var(--azul);
+    color: #fff;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    text-align: left;
+  }
+  .etiqueta-celda {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--sub);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    letter-spacing: 0.3px;
+  }
+  .tabla input[type="text"],
+  .tabla input[type="number"],
+  .tabla input[type="date"],
+  .tabla select,
+  .tabla textarea {
+    width: 100%;
+    border: none;
+    border-bottom: 1px dashed #cbd5e1;
+    background: transparent;
+    padding: 3px 2px;
+    font-size: 12px;
+    font-family: inherit;
+    color: var(--texto);
+    outline: none;
+  }
+  .tabla input:focus, .tabla select:focus, .tabla textarea:focus {
+    border-bottom: 1.5px solid var(--azul);
+    background: #f8fafc;
+  }
+  .tabla textarea { resize: vertical; min-height: 44px; }
+  /* CHECKBOXES */
+  .opciones-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .opciones-inline label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .opciones-inline input { accent-color: var(--azul); }
+  /* SECCIÓN 3: TABLA DE ACCIONES */
+  .tabla-acciones {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+  }
+  .tabla-acciones th {
+    background: var(--azul);
+    color: #fff;
+    font-size: 10.5px;
+    padding: 8px 6px;
+    border: 1px solid var(--azul);
+    text-align: left;
+    line-height: 1.25;
+  }
+  .tabla-acciones td {
+    border: 1px solid var(--borde);
+    padding: 4px 6px;
+    background: #fff;
+  }
+  .tabla-acciones input, .tabla-acciones textarea, .tabla-acciones select {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    font-family: inherit;
+    padding: 4px 2px;
+    outline: none;
+  }
+  .tabla-acciones input[type="number"] { text-align: right; }
+  .tabla-acciones textarea { resize: vertical; min-height: 34px; }
+  .btn-quitar {
+    background: var(--rojo);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  /* SECCIÓN 4: BALANCE Y CÁLCULOS */
+  .balance-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .balance-card {
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 10px;
+    background: #f8fafc;
+  }
+  .balance-card label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--sub);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .balance-card input {
+    width: 100%;
+    padding: 6px;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #fff;
+  }
+  .balance-card .resultado {
+    width: 100%;
+    padding: 6px;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    background: #e2e8f0;
+    color: var(--azul);
+    text-align: right;
+  }
+  .semaforo {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--borde);
+    background: #f8fafc;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .semaforo .luz {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    display: inline-block;
+  }
+  .semaforo.verde { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+  .semaforo.verde .luz { background: var(--verde); }
+  .semaforo.ambar { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+  .semaforo.ambar .luz { background: var(--ambar); }
+  .semaforo.rojo { background: #fff1f2; border-color: #fecdd3; color: #9f1239; }
+  .semaforo.rojo .luz { background: var(--rojo); }
+  /* SECCIÓN 5: COMPROMISOS SIN FIRMAS */
+  .compromisos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .compromiso-box {
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    padding: 12px;
+    background: #f8fafc;
+  }
+  .compromiso-box h3 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: var(--azul);
+    border-bottom: 1px solid var(--borde);
+    padding-bottom: 4px;
+  }
+  .compromiso-box label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--sub);
+    margin: 6px 0 2px;
+  }
+  .compromiso-box input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    font-size: 12px;
+    background: #fff;
+  }
+  /* BOTONES Y RESUMEN */
+  .acciones-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 22px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-primario { background: var(--azul); color: #fff; }
+  .btn-primario:hover { background: var(--azul-claro); }
+  .btn-secundario { background: #e2e8f0; color: var(--azul); }
+  .btn-secundario:hover { background: #cbd5e1; }
+  .btn-ambar { background: var(--ambar); color: #fff; }
+  .btn-ambar:hover { background: #b45309; }
+  .btn-mini {
+    background: #e2e8f0;
+    color: var(--azul);
+    font-size: 11.5px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+  }
+  /* RESUMEN IMPRIMIBLE */
+  .resumen {
+    margin-top: 28px;
+    border-top: 2px dashed var(--borde);
+    padding-top: 20px;
+  }
+  .resumen h2 { border-left: none; padding-left: 0; }
+  .resumen-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 20px;
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+  .resumen-item {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px dotted var(--borde);
+    padding: 4px 0;
+    gap: 10px;
+  }
+  .resumen-item span:first-child { color: var(--sub); font-weight: 600; }
+  .resumen-item span:last-child { font-weight: 700; text-align: right; }
+  .resumen-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    margin-top: 8px;
+  }
+  .resumen-tabla th {
+    background: var(--azul);
+    color: #fff;
+    padding: 6px;
+    text-align: left;
+    border: 1px solid var(--azul);
+  }
+  .resumen-tabla td {
+    border: 1px solid var(--borde);
+    padding: 6px;
+  }
+  .oculto { display: none; }
+  .footer-form {
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid var(--borde);
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #64748b;
+  }
+  @media (max-width: 760px) {
+    .balance-grid { grid-template-columns: 1fr 1fr; }
+    .compromisos-grid { grid-template-columns: 1fr; }
+    .resumen-grid { grid-template-columns: 1fr; }
+    .header { flex-direction: column; }
+  }
   @media print {
-    body { background:#fff; padding:0; }
-    .contenedor { border:none; border-radius:0; padding:0; max-width:100%; }
-    .acciones, .btn, .no-imprimir { display:none !important; }
+    body { background: #fff; padding: 0; font-size: 11px; }
+    .hoja { border: none; box-shadow: none; padding: 0; max-width: 100%; }
+    .acciones-bar, .btn, .btn-quitar, .btn-mini, .no-imprimir { display: none !important; }
     .resumen { page-break-before: always; }
     h2 { page-break-after: avoid; }
-    .bloque { page-break-inside: avoid; }
+    .tabla, .tabla-acciones, .balance-card, .compromiso-box { page-break-inside: avoid; }
   }
 </style>
 </head>
 <body>
-<div class="contenedor">
-  <h1>Plan de Choque</h1>
-  <div class="sub">CIED Ingeniería S.A.S. · Formato de diagnóstico, acciones y cierre</div>
-
-  <form id="form" onsubmit="generarResumen(event)">
-
-    <h2>1. Identificación</h2>
-    <div class="grid g3">
-      <div class="fila"><label>Responsable / Gestor *</label><input id="responsable" required /></div>
-      <div class="fila"><label>Área / Proceso *</label><input id="area" required /></div>
-      <div class="fila"><label>Periodo *</label><input id="periodo" required placeholder="Ej. 2026-12" /></div>
+<div class="hoja">
+  <!-- ENCABEZADO -->
+  <div class="header">
+    <div class="header-left">
+      <div class="tag">CIED Ingeniería S.A.S. · Gestión de Ciclos (CC-F01)</div>
+      <h1>Formulario de Plan de Choque</h1>
+      <p>Recuperación de desviaciones, reprogramación de entregables y acuerdos de cierre en ciclos de 2 semanas.</p>
     </div>
-
-    <h2>2. Diagnóstico</h2>
-    <div class="fila"><label>Problema o desviación identificada *</label><textarea id="problema" rows="2" required></textarea></div>
-    <div class="fila"><label>Evidencia / indicador afectado</label><textarea id="evidencia" rows="2"></textarea></div>
-    <div class="grid g2">
-      <div class="fila"><label>Línea base (valor actual)</label><input id="linea_base" /></div>
-      <div class="fila"><label>Meta (valor esperado)</label><input id="meta" /></div>
+    <div class="logo-box">
+      cied
+      <span>Ingeniería S.A.S.</span>
     </div>
+  </div>
 
-    <h2>3. Acciones del plan</h2>
-    <div id="acciones"></div>
-    <button type="button" class="btn btn-secundario" onclick="addAccion()">+ Añadir acción</button>
+  <!-- NOTA DE REFERENCIA -->
+  <div class="nota">
+    <strong>Referencia de esfuerzo:</strong> 1 punto = 1 día-persona = <strong>8.4 horas</strong>. Registra únicamente acciones concretas y verificables. Cuando el plan supere el <strong>100 %</strong> de ocupación del ciclo, prioriza o reasigna carga con el Líder de Área / Coordinador antes de aprobar.
+  </div>
 
-    <h2>4. Recursos y riesgos</h2>
-    <div class="fila"><label>Recursos necesarios</label><textarea id="recursos" rows="2"></textarea></div>
-    <div class="fila"><label>Riesgos / restricciones</label><textarea id="riesgos" rows="2"></textarea></div>
+  <form id="form-ccf01" onsubmit="generarResumen(event)">
+    <!-- 1. IDENTIFICACIÓN -->
+    <h2>1. Identificación del Plan de Choque</h2>
+    <table class="tabla">
+      <tr>
+        <td style="width:25%">
+          <span class="etiqueta-celda">N° Plan de Choque</span>
+          <input type="text" id="num_plan" placeholder="Ej. PC-2026-001" />
+        </td>
+        <td style="width:25%">
+          <span class="etiqueta-celda">Ciclo / Sprint N°</span>
+          <input type="text" id="ciclo" placeholder="Ej. 12" />
+        </td>
+        <td style="width:25%">
+          <span class="etiqueta-celda">Fecha de elaboración</span>
+          <input type="date" id="fecha_elab" />
+        </td>
+        <td style="width:25%">
+          <span class="etiqueta-celda">Fecha límite de recuperación</span>
+          <input type="date" id="fecha_limite" />
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2">
+          <span class="etiqueta-celda">Profesional responsable</span>
+          <input type="text" id="profesional" required />
+        </td>
+        <td colspan="2">
+          <span class="etiqueta-celda">Líder de Área / Coordinador</span>
+          <input type="text" id="lider" required />
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2">
+          <span class="etiqueta-celda">Contrato / Proyecto</span>
+          <input type="text" id="contrato" />
+        </td>
+        <td colspan="2">
+          <span class="etiqueta-celda">Producto / Componente</span>
+          <input type="text" id="producto" />
+        </td>
+      </tr>
+      <tr>
+        <td colspan="4">
+          <span class="etiqueta-celda">Área / Especialidad principal</span>
+          <div class="opciones-inline">
+            <label><input type="checkbox" class="area-check" value="HIDRÁULICA" /> HIDRÁULICA</label>
+            <label><input type="checkbox" class="area-check" value="GEOAMBIENTE" /> GEOAMBIENTE</label>
+            <label><input type="checkbox" class="area-check" value="ESTRUCTURAL" /> ESTRUCTURAL</label>
+            <label><input type="checkbox" class="area-check" value="PRESUPUESTOS" /> PRESUPUESTOS</label>
+            <label><input type="checkbox" class="area-check" value="AT - DIBUJO" /> AT - DIBUJO</label>
+            <label><input type="checkbox" class="area-check" value="AT - TOPOGRAFÍA" /> AT - TOPOGRAFÍA</label>
+            <label><input type="checkbox" class="area-check" value="AT - GST" /> AT - GST</label>
+            <label><input type="checkbox" class="area-check" value="AT - ING. BASE" /> AT - ING. BASE</label>
+            <label><input type="checkbox" class="area-check" value="VIABILIZACIÓN" /> VIABILIZACIÓN</label>
+            <label><input type="checkbox" class="area-check" value="GESTORA" /> GESTORA</label>
+            <label>OTRA: <input type="text" id="area_otra" style="border-bottom:1px dashed #cbd5e1; width:120px; padding:2px;" /></label>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td colspan="4">
+          <span class="etiqueta-celda">Rol en el ciclo</span>
+          <div class="opciones-inline">
+            <label><input type="radio" name="rol" value="Equipo de Desarrollo Técnico" checked /> Equipo de Desarrollo Técnico</label>
+            <label><input type="radio" name="rol" value="Líder de Área / Coordinador" /> Líder de Área / Coordinador</label>
+          </div>
+        </td>
+      </tr>
+    </table>
 
-    <h2>5. Seguimiento y cierre</h2>
-    <div class="grid g2">
-      <div class="fila"><label>Fecha de inicio</label><input type="date" id="fecha_inicio" /></div>
-      <div class="fila"><label>Fecha de cierre</label><input type="date" id="fecha_cierre" /></div>
-    </div>
-    <div class="grid g2">
-      <div class="fila opciones">
-        <label>Estado del plan *</label>
-        <label><input type="radio" name="estado_plan" value="En ejecución" checked /> En ejecución</label>
-        <label><input type="radio" name="estado_plan" value="Cerrado" /> Cerrado</label>
-        <label><input type="radio" name="estado_plan" value="Reprogramado" /> Reprogramado</label>
+    <!-- 2. DIAGNÓSTICO -->
+    <h2>2. Diagnóstico de la desviación y causa raíz</h2>
+    <table class="tabla">
+      <tr>
+        <td colspan="2">
+          <span class="etiqueta-celda">Motivo principal que activa el Plan de Choque</span>
+          <div class="opciones-inline">
+            <label><input type="checkbox" class="motivo-check" value="Atraso en entregable" /> Atraso en entregable</label>
+            <label><input type="checkbox" class="motivo-check" value="Reproceso técnico" /> Reproceso técnico</label>
+            <label><input type="checkbox" class="motivo-check" value="Sobrecarga (>100 %)" /> Sobrecarga (&gt;100 %)</label>
+            <label><input type="checkbox" class="motivo-check" value="Falta de insumos" /> Falta de insumos</label>
+            <label><input type="checkbox" class="motivo-check" value="Imprevisto externo" /> Imprevisto externo</label>
+            <label><input type="checkbox" class="motivo-check" value="Ausencia / incapacidad" /> Ausencia / incapacidad</label>
+          </div>
+        </td>
+      </tr>
+      <tr>
+        <td style="width:50%">
+          <span class="etiqueta-celda">Descripción de la desviación / riesgo</span>
+          <textarea id="descripcion" rows="3"></textarea>
+        </td>
+        <td style="width:50%">
+          <span class="etiqueta-celda">Causa raíz identificada</span>
+          <textarea id="causa_raiz" rows="3"></textarea>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <span class="etiqueta-celda">Impacto estimado (puntos / días-persona / horas)</span>
+          <input type="text" id="impacto" placeholder="Ej. 4 pts / 33.6 h" />
+        </td>
+        <td>
+          <span class="etiqueta-celda">ID_TAREA afectada(s) (Ej. C10-PROD-01)</span>
+          <input type="text" id="id_tarea" placeholder="Ej. C10-PROD-01, C10-PROD-02" />
+        </td>
+      </tr>
+    </table>
+
+    <!-- 3. ACCIONES -->
+    <h2>3. Acciones de recuperación y entregables prioritarios</h2>
+    <table class="tabla-acciones">
+      <thead>
+        <tr>
+          <th style="width:12%">ID_Tarea</th>
+          <th style="width:26%">Acción / Entregable a Recuperar</th>
+          <th style="width:18%">Responsable</th>
+          <th style="width:13%">Fecha Meta</th>
+          <th style="width:10%">Pts / Horas</th>
+          <th style="width:16%">Criterio de Cierre</th>
+          <th style="width:5%"></th>
+        </tr>
+      </thead>
+      <tbody id="acciones-body">
+        <!-- filas dinámicas -->
+      </tbody>
+    </table>
+    <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+      <button type="button" class="btn-mini" onclick="addAccion()">+ Añadir acción</button>
+      <div style="font-size:12px; font-weight:700; color:var(--azul);">
+        Total Puntos: <span id="total-pts">0</span> | Total Horas: <span id="total-horas">0</span> h
       </div>
-      <div class="fila"><label>Responsable de cierre</label><input id="responsable_cierre" /></div>
     </div>
-    <div class="fila"><label>Lecciones aprendidas / ajuste al proceso</label><textarea id="lecciones" rows="2"></textarea></div>
 
-    <div class="acciones">
-      <button type="button" class="btn btn-secundario" onclick="window.print()">Imprimir / Guardar PDF</button>
-      <button type="submit" class="btn btn-primario">Generar resumen</button>
+    <!-- 4. BALANCE DE CAPACIDAD -->
+    <h2>4. Balance de capacidad y decisiones de ajuste</h2>
+    <div class="balance-grid">
+      <div class="balance-card">
+        <label>Días hábiles restantes</label>
+        <input type="number" id="dias_habiles" min="0" step="0.5" value="10" oninput="recalcular()" />
+      </div>
+      <div class="balance-card">
+        <label>Capacidad disponible (H)</label>
+        <input type="number" id="capacidad_h" min="0" step="0.1" value="84" oninput="recalcular()" />
+      </div>
+      <div class="balance-card">
+        <label>Horas del plan (Pts × 8.4)</label>
+        <div class="resultado" id="res-horas-plan">0</div>
+      </div>
+      <div class="balance-card">
+        <label>% Ocupación resultante</label>
+        <div class="resultado" id="res-ocupacion">0 %</div>
+      </div>
+    </div>
+
+    <div id="semaforo" class="semaforo">
+      <span class="luz"></span>
+      <span id="semaforo-texto">SEMÁFORO DE CARGA: Ingresa capacidad y acciones para calcular.</span>
+    </div>
+
+    <table class="tabla">
+      <tr>
+        <td>
+          <span class="etiqueta-celda">Acuerdos de reprogramación, reasignación o apoyo adicional requerido</span>
+          <textarea id="acuerdos" rows="3"></textarea>
+        </td>
+      </tr>
+    </table>
+
+    <!-- 5. COMPROMISOS SIN FIRMAS -->
+    <h2>5. Compromisos y aprobación (sin firma)</h2>
+    <div class="compromisos-grid">
+      <div class="compromiso-box">
+        <h3>Profesional Responsable</h3>
+        <label>Nombre</label>
+        <input type="text" id="comp_prof_nombre" />
+        <label>Fecha de compromiso</label>
+        <input type="date" id="comp_prof_fecha" />
+        <label>Estado de aceptación</label>
+        <select id="comp_prof_estado">
+          <option value="Aceptado">Aceptado</option>
+          <option value="Pendiente">Pendiente</option>
+          <option value="Rechazado">Rechazado</option>
+        </select>
+      </div>
+      <div class="compromiso-box">
+        <h3>VoBo Líder de Área / Coordinador</h3>
+        <label>Nombre</label>
+        <input type="text" id="comp_lider_nombre" />
+        <label>Fecha de VoBo</label>
+        <input type="date" id="comp_lider_fecha" />
+        <label>Estado de aprobación</label>
+        <select id="comp_lider_estado">
+          <option value="Aprobado">Aprobado</option>
+          <option value="Pendiente">Pendiente</option>
+          <option value="Rechazado">Rechazado</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="acciones-bar">
+      <div style="font-size:11px; color:#64748b;">
+        CIED Ingeniería S.A.S. · Plan de Choque · Formato CC-F01
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-secundario" onclick="window.print()">Imprimir / Guardar PDF</button>
+        <button type="submit" class="btn btn-primario">Generar resumen</button>
+      </div>
     </div>
   </form>
 
+  <!-- RESUMEN -->
   <div id="resumen" class="resumen oculto">
-    <h2>Resumen del Plan de Choque</h2>
+    <h2>Resumen del Plan de Choque (CC-F01)</h2>
     <div id="resumen-contenido"></div>
-    <div class="acciones no-imprimir">
+    <div class="acciones-bar no-imprimir">
       <button type="button" class="btn btn-secundario" onclick="window.print()">Imprimir / Guardar PDF</button>
     </div>
   </div>
 </div>
 
 <script>
-function addAccion() {
-  const div = document.createElement('div');
-  div.className = 'bloque accion';
-  div.innerHTML = `
-    <div class="fila"><label>Acción *</label><input class="a-accion" /></div>
-    <div class="grid g4" style="margin-top:8px">
-      <div><label>Responsable</label><input class="a-responsable" /></div>
-      <div><label>Fecha límite</label><input type="date" class="a-fecha" /></div>
-      <div><label>Indicador</label><input class="a-indicador" /></div>
-      <div><label>Estado</label>
-        <select class="a-estado">
-          <option>Pendiente</option><option>En curso</option><option>Cerrada</option>
-        </select>
-      </div>
-    </div>
-    <button type="button" class="btn btn-rojo" style="margin-top:8px" onclick="this.closest('.accion').remove()">Quitar</button>
-  `;
-  document.getElementById('acciones').appendChild(div);
-}
+  const HORAS_POR_PUNTO = 8.4;
 
-function generarResumen(e) {
-  e.preventDefault();
-  const responsable = document.getElementById('responsable').value.trim();
-  const area = document.getElementById('area').value.trim();
-  const periodo = document.getElementById('periodo').value.trim();
-  const problema = document.getElementById('problema').value.trim();
-  if (!responsable || !area || !periodo || !problema) return alert('Completa identificación y problema.');
+  function addAccion() {
+    const tbody = document.getElementById('acciones-body');
+    const tr = document.createElement('tr');
+    tr.className = 'accion-row';
+    tr.innerHTML = `
+      <td><input type="text" class="acc-id" placeholder="C10-PROD-01" /></td>
+      <td><textarea class="acc-desc" rows="2" placeholder="Acción concreta y verificable"></textarea></td>
+      <td><input type="text" class="acc-resp" placeholder="Nombre" /></td>
+      <td><input type="date" class="acc-fecha" /></td>
+      <td><input type="number" class="acc-pts" min="0" step="0.1" value="0" oninput="recalcular()" placeholder="Pts" /></td>
+      <td><textarea class="acc-criterio" rows="2" placeholder="Criterio de cierre"></textarea></td>
+      <td style="text-align:center;"><button type="button" class="btn-quitar" onclick="this.closest('tr').remove(); recalcular();">X</button></td>
+    `;
+    tbody.appendChild(tr);
+  }
 
-  const acciones = [...document.querySelectorAll('.accion')].map(a => ({
-    accion: a.querySelector('.a-accion').value,
-    responsable: a.querySelector('.a-responsable').value,
-    fecha: a.querySelector('.a-fecha').value,
-    indicador: a.querySelector('.a-indicador').value,
-    estado: a.querySelector('.a-estado').value
-  })).filter(a => a.accion);
+  function recalcular() {
+    let totalPts = 0;
+    document.querySelectorAll('.accion-row .acc-pts').forEach(inp => {
+      totalPts += parseFloat(inp.value) || 0;
+    });
 
-  const estadoPlan = document.querySelector('input[name="estado_plan"]:checked').value;
+    const totalHorasPlan = totalPts * HORAS_POR_PUNTO;
+    const capacidad = parseFloat(document.getElementById('capacidad_h').value) || 0;
+    const ocupacion = capacidad > 0 ? (totalHorasPlan / capacidad) * 100 : 0;
 
-  const r = {
-    responsable, area, periodo, problema,
-    evidencia: document.getElementById('evidencia').value,
-    linea_base: document.getElementById('linea_base').value,
-    meta: document.getElementById('meta').value,
-    recursos: document.getElementById('recursos').value,
-    riesgos: document.getElementById('riesgos').value,
-    fecha_inicio: document.getElementById('fecha_inicio').value,
-    fecha_cierre: document.getElementById('fecha_cierre').value,
-    estado_plan: estadoPlan,
-    responsable_cierre: document.getElementById('responsable_cierre').value,
-    lecciones: document.getElementById('lecciones').value,
-    acciones
-  };
+    document.getElementById('total-pts').textContent = totalPts.toFixed(1);
+    document.getElementById('total-horas').textContent = totalHorasPlan.toFixed(1);
+    document.getElementById('res-horas-plan').textContent = totalHorasPlan.toFixed(1) + ' h';
+    document.getElementById('res-ocupacion').textContent = ocupacion.toFixed(1) + ' %';
 
-  const html = `
-    <div class="resumen-item"><span>Responsable / Gestor</span><span>${r.responsable}</span></div>
-    <div class="resumen-item"><span>Área / Proceso</span><span>${r.area}</span></div>
-    <div class="resumen-item"><span>Periodo</span><span>${r.periodo}</span></div>
-    <div class="resumen-item"><span>Problema</span><span>${r.problema}</span></div>
-    <div class="resumen-item"><span>Evidencia</span><span>${r.evidencia || '—'}</span></div>
-    <div class="resumen-item"><span>Línea base</span><span>${r.linea_base || '—'}</span></div>
-    <div class="resumen-item"><span>Meta</span><span>${r.meta || '—'}</span></div>
-    <div class="resumen-item"><span>Recursos</span><span>${r.recursos || '—'}</span></div>
-    <div class="resumen-item"><span>Riesgos / restricciones</span><span>${r.riesgos || '—'}</span></div>
-    <div class="resumen-item"><span>Fecha inicio</span><span>${r.fecha_inicio || '—'}</span></div>
-    <div class="resumen-item"><span>Fecha cierre</span><span>${r.fecha_cierre || '—'}</span></div>
-    <div class="resumen-item"><span>Estado del plan</span><span>${r.estado_plan}</span></div>
-    <div class="resumen-item"><span>Responsable de cierre</span><span>${r.responsable_cierre || '—'}</span></div>
-    <div class="resumen-item"><span>Lecciones / ajuste</span><span>${r.lecciones || '—'}</span></div>
-    <h3 style="font-size:13px;margin:16px 0 6px;color:#0f2537">Acciones</h3>
-    ${r.acciones.map(a => `<div class="resumen-item"><span>${a.accion} (${a.responsable || 'Sin resp.'} · ${a.fecha || 'Sin fecha'} · ${a.indicador || 'Sin indicador'})</span><span>${a.estado}</span></div>`).join('') || '<div class="resumen-item"><span>Sin acciones</span><span>—</span></div>'}
-  `;
-  document.getElementById('resumen-contenido').innerHTML = html;
-  document.getElementById('resumen').classList.remove('oculto');
-  document.getElementById('resumen').scrollIntoView({ behavior: 'smooth' });
-}
+    const semaforo = document.getElementById('semaforo');
+    const texto = document.getElementById('semaforo-texto');
+    semaforo.classList.remove('verde', 'ambar', 'rojo');
 
-addAccion();
-</script>
-</body>
-</html>
+    if (capacidad <= 0 || totalPts <= 0) {
+      texto.textContent = 'SEMÁFORO DE CARGA: Ingresa capacidad y al menos una acción con puntos.';
+    } else if (ocupacion < 80) {
+      semaforo.classList.add('verde');
+      texto.textContent = `SEMÁFORO DE CARGA: Verde (< 80 % · Óptimo) — Ocupación: ${ocupacion.toFixed(1)} %`;
+    } else if (ocupacion <= 100) {
+      semaforo.classList.add('ambar');
+      texto.textContent = `SEMÁFORO DE CARGA: Ámbar (80–100 % · Alta carga) — Ocupación: ${ocupacion.toFixed(1)} %`;
+    } else {
+      semaforo.classList.add('rojo');
+      texto.textContent = `SEMÁFORO DE CARGA: Rojo (> 100 % · Sobrecarga / Requiere reasignación) — Ocupación: ${ocupacion.toFixed(1)} %`;
+    }
+  }
+
+  function generarResumen(e) {
+    e.preventDefault();
+    const profesional = document.getElementById('profesional').value.trim();
+    const lider = document.getElementById('lider').value.trim();
+    if (!profesional || !lider) return alert('Completa Profesional responsable y Líder de Área.');
+
+    const areas = [...document.querySelectorAll('.area-check:checked')].map(c => c.value);
+    const areaOtra = document.getElementById('area_otra').value.trim();
+    if (areaOtra) areas.push('OTRA: ' + areaOtra);
+
+    const motivos = [...document.querySelectorAll('.motivo-check:checked')].map(c => c.value);
+    const rol = document.querySelector('input[name="rol"]:checked').value;
+
+    const acciones = [...document.querySelectorAll('.accion-row')].map(tr => ({
+      id: tr.querySelector('.acc-id').value,
+      desc: tr.querySelector('.acc-desc').value,
+      resp: tr.querySelector('.acc-resp').value,
+      fecha: tr.querySelector('.acc-fecha').value,
+      pts: parseFloat(tr.querySelector('.acc-pts').value) || 0,
+      criterio: tr.querySelector('.acc-criterio').value
+    })).filter(a => a.desc || a.id);
+
+    let totalPts = acciones.reduce((s, a) => s + a.pts, 0);
+    const totalHoras = totalPts * HORAS_POR_PUNTO;
+    const capacidad = parseFloat(document.getElementById('capacidad_h').value) || 0;
+    const ocupacion = capacidad > 0 ? (totalHoras / capacidad) * 100 : 0;
+    let semaforoEstado = 'Sin datos';
+    if (capacidad > 0 && totalPts > 0) {
+      if (ocupacion < 80) semaforoEstado = 'Verde (< 80 % · Óptimo)';
+      else if (ocupacion <= 100) semaforoEstado = 'Ámbar (80–100 % · Alta carga)';
+      else semaforoEstado = 'Rojo (> 100 % · Sobrecarga)';
+    }
+
+    const r = {
+      num_plan: document.getElementById('num_plan').value,
+      ciclo: document.getElementById('ciclo').value,
+      fecha_elab: document.getElementById('fecha_elab').value,
+      fecha_limite: document.getElementById('fecha_limite').value,
+      profesional, lider,
+      contrato: document.getElementById('contrato').value,
+      producto: document.getElementById('producto').value,
+      areas: areas.join(', ') || '—',
+      rol,
+      motivos: motivos.join(', ') || '—',
+      descripcion: document.getElementById('descripcion').value,
+      causa_raiz: document.getElementById('causa_raiz').value,
+      impacto: document.getElementById('impacto').value,
+      id_tarea: document.getElementById('id_tarea').value,
+      dias_habiles: document.getElementById('dias_habiles').value,
+      capacidad_h: capacidad,
