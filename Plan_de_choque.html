@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Encuesta de Seguimiento y Cierre - CIED</title>
+<title>Plan de Choque - CIED</title>
 <style>
-  :root { --azul:#0f2537; --gris:#f1f5f9; --borde:#e2e8f0; --rojo:#be123c; --ambar:#b45309; }
+  :root { --azul:#0f2537; --gris:#f1f5f9; --borde:#e2e8f0; --rojo:#be123c; --ambar:#b45309; --verde:#047857; }
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--gris); color:#0f172a; margin:0; padding:24px; }
-  .contenedor { max-width: 860px; margin: 0 auto; background:#fff; border:1px solid var(--borde); border-radius:16px; padding:28px; }
+  .contenedor { max-width: 900px; margin: 0 auto; background:#fff; border:1px solid var(--borde); border-radius:16px; padding:28px; }
   h1 { font-size: 20px; color: var(--azul); margin:0 0 4px; }
   .sub { font-size: 12px; color:#64748b; margin-bottom:20px; }
   h2 { font-size: 15px; color: var(--azul); border-bottom:1px solid var(--borde); padding-bottom:6px; margin:24px 0 12px; }
@@ -18,12 +18,14 @@
   .grid { display:grid; gap:12px; }
   .g2 { grid-template-columns:1fr 1fr; }
   .g3 { grid-template-columns:1fr 1fr 1fr; }
+  .g4 { grid-template-columns:1fr 1fr 1fr 1fr; }
   .fila { margin-bottom:12px; }
   .opciones label { display:flex; align-items:center; gap:6px; font-weight:400; font-size:13px; margin-bottom:6px; }
   .opciones input { width:auto; }
   .bloque { border:1px solid var(--borde); border-radius:12px; padding:14px; margin-bottom:12px; background:#f8fafc; }
   .bloque.rojo { border-left:4px solid var(--rojo); }
   .bloque.ambar { border-left:4px solid var(--ambar); }
+  .bloque.verde { border-left:4px solid var(--verde); }
   .btn { padding:10px 18px; border:none; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; }
   .btn-primario { background: var(--azul); color:#fff; }
   .btn-secundario { background:#e2e8f0; color:#0f172a; }
@@ -31,9 +33,9 @@
   .acciones { display:flex; gap:10px; justify-content:flex-end; margin-top:24px; }
   .resumen { margin-top:28px; border-top:2px dashed var(--borde); padding-top:20px; }
   .resumen h2 { border:none; }
-  .resumen-item { display:flex; justify-content:space-between; font-size:13px; padding:6px 0; border-bottom:1px dotted var(--borde); }
+  .resumen-item { display:flex; justify-content:space-between; font-size:13px; padding:6px 0; border-bottom:1px dotted var(--borde); gap:10px; }
   .resumen-item span:first-child { color:#64748b; }
-  .resumen-item span:last-child { font-weight:700; }
+  .resumen-item span:last-child { font-weight:700; text-align:right; }
   .oculto { display:none; }
   @media print {
     body { background:#fff; padding:0; }
@@ -47,57 +49,49 @@
 </head>
 <body>
 <div class="contenedor">
-  <h1>Encuesta de Seguimiento y Cierre de Ciclo</h1>
-  <div class="sub">CIED Ingeniería S.A.S. · Formato de registro</div>
+  <h1>Plan de Choque</h1>
+  <div class="sub">CIED Ingeniería S.A.S. · Formato de diagnóstico, acciones y cierre</div>
 
   <form id="form" onsubmit="generarResumen(event)">
 
     <h2>1. Identificación</h2>
-    <div class="grid g2">
-      <div class="fila"><label>Profesional *</label><input id="nombre" required /></div>
-      <div class="fila"><label>Ciclo / Sprint *</label><input id="ciclo" required /></div>
+    <div class="grid g3">
+      <div class="fila"><label>Responsable / Gestor *</label><input id="responsable" required /></div>
+      <div class="fila"><label>Área / Proceso *</label><input id="area" required /></div>
+      <div class="fila"><label>Periodo *</label><input id="periodo" required placeholder="Ej. 2026-12" /></div>
     </div>
 
-    <h2>2. Estado de las tareas</h2>
-    <div id="tareas"></div>
-    <button type="button" class="btn btn-secundario" onclick="addTarea()">+ Añadir tarea</button>
+    <h2>2. Diagnóstico</h2>
+    <div class="fila"><label>Problema o desviación identificada *</label><textarea id="problema" rows="2" required></textarea></div>
+    <div class="fila"><label>Evidencia / indicador afectado</label><textarea id="evidencia" rows="2"></textarea></div>
+    <div class="grid g2">
+      <div class="fila"><label>Línea base (valor actual)</label><input id="linea_base" /></div>
+      <div class="fila"><label>Meta (valor esperado)</label><input id="meta" /></div>
+    </div>
 
-    <h2>3. Seguimiento y cierre</h2>
-    <div class="fila"><label>Restricciones (¿Qué te frenó?)</label><textarea id="restricciones" rows="2"></textarea></div>
-    <div class="fila"><label>Propuesta de solución</label><textarea id="propuesta" rows="2"></textarea></div>
-    <div class="fila"><label>Ajuste acordado con el gestor</label><textarea id="ajuste" rows="2"></textarea></div>
+    <h2>3. Acciones del plan</h2>
+    <div id="acciones"></div>
+    <button type="button" class="btn btn-secundario" onclick="addAccion()">+ Añadir acción</button>
+
+    <h2>4. Recursos y riesgos</h2>
+    <div class="fila"><label>Recursos necesarios</label><textarea id="recursos" rows="2"></textarea></div>
+    <div class="fila"><label>Riesgos / restricciones</label><textarea id="riesgos" rows="2"></textarea></div>
+
+    <h2>5. Seguimiento y cierre</h2>
+    <div class="grid g2">
+      <div class="fila"><label>Fecha de inicio</label><input type="date" id="fecha_inicio" /></div>
+      <div class="fila"><label>Fecha de cierre</label><input type="date" id="fecha_cierre" /></div>
+    </div>
     <div class="grid g2">
       <div class="fila opciones">
-        <label>Estado del entregable *</label>
-        <label><input type="radio" name="estado_final" value="Terminado" checked onchange="toggleMotivos()" /> Terminado</label>
-        <label><input type="radio" name="estado_final" value="No terminado" onchange="toggleMotivos()" /> No terminado</label>
+        <label>Estado del plan *</label>
+        <label><input type="radio" name="estado_plan" value="En ejecución" checked /> En ejecución</label>
+        <label><input type="radio" name="estado_plan" value="Cerrado" /> Cerrado</label>
+        <label><input type="radio" name="estado_plan" value="Reprogramado" /> Reprogramado</label>
       </div>
-      <div class="fila"><label>Horas reales usadas *</label><input type="number" id="horas" required min="0" /></div>
+      <div class="fila"><label>Responsable de cierre</label><input id="responsable_cierre" /></div>
     </div>
-    <div class="fila"><label>N.º de reprocesos *</label><input type="number" id="reprocesos" required min="0" value="0" /></div>
-
-    <div id="motivos" class="bloque rojo oculto">
-      <label>Si no se terminó, ¿por qué?</label>
-      <div class="opciones">
-        <label><input type="checkbox" class="motivo" value="Faltó insumo de otra área" /> Faltó insumo de otra área</label>
-        <label><input type="checkbox" class="motivo" value="Cambió el alcance" /> Cambió el alcance</label>
-        <label><input type="checkbox" class="motivo" value="Atendió otro proyecto" /> Atendió otro proyecto (imprevisto)</label>
-      </div>
-    </div>
-
-    <h2>4. Imprevistos</h2>
-    <div id="imprevistos"></div>
-    <button type="button" class="btn btn-secundario" onclick="addImprevisto()">+ Añadir imprevisto</button>
-
-    <h2>5. Ausencias</h2>
-    <div id="ausencias"></div>
-    <button type="button" class="btn btn-secundario" onclick="addAusencia()">+ Añadir ausencia</button>
-
-    <h2>6. Retroalimentación</h2>
-    <div class="grid g2">
-      <div class="fila"><label>Lo que funcionó y debo repetir</label><textarea id="funciono" rows="2"></textarea></div>
-      <div class="fila"><label>Lo que cambiaré en el próximo ciclo</label><textarea id="cambiare" rows="2"></textarea></div>
-    </div>
+    <div class="fila"><label>Lecciones aprendidas / ajuste al proceso</label><textarea id="lecciones" rows="2"></textarea></div>
 
     <div class="acciones">
       <button type="button" class="btn btn-secundario" onclick="window.print()">Imprimir / Guardar PDF</button>
@@ -106,7 +100,7 @@
   </form>
 
   <div id="resumen" class="resumen oculto">
-    <h2>Resumen del seguimiento</h2>
+    <h2>Resumen del Plan de Choque</h2>
     <div id="resumen-contenido"></div>
     <div class="acciones no-imprimir">
       <button type="button" class="btn btn-secundario" onclick="window.print()">Imprimir / Guardar PDF</button>
@@ -115,134 +109,83 @@
 </div>
 
 <script>
-function addTarea() {
+function addAccion() {
   const div = document.createElement('div');
-  div.className = 'bloque tarea';
+  div.className = 'bloque accion';
   div.innerHTML = `
-    <div class="grid g3">
-      <div><label>Contrato</label><input class="t-contrato" /></div>
-      <div><label>Producto</label><input class="t-producto" /></div>
-      <div><label>Entregable</label><input class="t-entregable" /></div>
-    </div>
-    <div class="grid g2" style="margin-top:10px">
+    <div class="fila"><label>Acción *</label><input class="a-accion" /></div>
+    <div class="grid g4" style="margin-top:8px">
+      <div><label>Responsable</label><input class="a-responsable" /></div>
+      <div><label>Fecha límite</label><input type="date" class="a-fecha" /></div>
+      <div><label>Indicador</label><input class="a-indicador" /></div>
       <div><label>Estado</label>
-        <select class="t-estado">
-          <option>Por hacer</option><option>En curso</option><option>Hecha</option>
+        <select class="a-estado">
+          <option>Pendiente</option><option>En curso</option><option>Cerrada</option>
         </select>
       </div>
-      <div><label>% Avance</label><input type="number" class="t-porcentaje" min="0" max="100" value="0" /></div>
     </div>
-    <button type="button" class="btn btn-rojo" style="margin-top:8px" onclick="this.closest('.tarea').remove()">Quitar</button>
+    <button type="button" class="btn btn-rojo" style="margin-top:8px" onclick="this.closest('.accion').remove()">Quitar</button>
   `;
-  document.getElementById('tareas').appendChild(div);
-}
-
-function addImprevisto() {
-  const div = document.createElement('div');
-  div.className = 'bloque rojo imprevisto';
-  div.innerHTML = `
-    <div class="grid g2">
-      <div><label>¿Qué pasó?</label><input class="i-tipo" /></div>
-      <div><label>Días</label><input type="number" class="i-dias" min="0" step="0.1" /></div>
-    </div>
-    <div class="grid g2" style="margin-top:10px">
-      <div><label>Contrato</label><input class="i-contrato" /></div>
-      <div><label>Producto</label><input class="i-producto" /></div>
-    </div>
-    <button type="button" class="btn btn-rojo" style="margin-top:8px" onclick="this.closest('.imprevisto').remove()">Quitar</button>
-  `;
-  document.getElementById('imprevistos').appendChild(div);
-}
-
-function addAusencia() {
-  const div = document.createElement('div');
-  div.className = 'bloque ambar ausencia';
-  div.innerHTML = `
-    <div class="grid g2">
-      <div><label>Días</label><input type="number" class="a-dias" min="0.5" step="0.5" /></div>
-      <div><label>Motivo</label><input class="a-motivo" /></div>
-    </div>
-    <button type="button" class="btn btn-rojo" style="margin-top:8px" onclick="this.closest('.ausencia').remove()">Quitar</button>
-  `;
-  document.getElementById('ausencias').appendChild(div);
-}
-
-function toggleMotivos() {
-  const estado = document.querySelector('input[name="estado_final"]:checked').value;
-  document.getElementById('motivos').classList.toggle('oculto', estado !== 'No terminado');
+  document.getElementById('acciones').appendChild(div);
 }
 
 function generarResumen(e) {
   e.preventDefault();
-  const nombre = document.getElementById('nombre').value.trim();
-  const ciclo = document.getElementById('ciclo').value.trim();
-  if (!nombre || !ciclo) return alert('Completa nombre y ciclo.');
+  const responsable = document.getElementById('responsable').value.trim();
+  const area = document.getElementById('area').value.trim();
+  const periodo = document.getElementById('periodo').value.trim();
+  const problema = document.getElementById('problema').value.trim();
+  if (!responsable || !area || !periodo || !problema) return alert('Completa identificación y problema.');
 
-  const tareas = [...document.querySelectorAll('.tarea')].map(t => ({
-    contrato: t.querySelector('.t-contrato').value,
-    producto: t.querySelector('.t-producto').value,
-    entregable: t.querySelector('.t-entregable').value,
-    estado: t.querySelector('.t-estado').value,
-    porcentaje: t.querySelector('.t-porcentaje').value
-  }));
+  const acciones = [...document.querySelectorAll('.accion')].map(a => ({
+    accion: a.querySelector('.a-accion').value,
+    responsable: a.querySelector('.a-responsable').value,
+    fecha: a.querySelector('.a-fecha').value,
+    indicador: a.querySelector('.a-indicador').value,
+    estado: a.querySelector('.a-estado').value
+  })).filter(a => a.accion);
 
-  const imprevistos = [...document.querySelectorAll('.imprevisto')].map(i => ({
-    tipo: i.querySelector('.i-tipo').value,
-    contrato: i.querySelector('.i-contrato').value,
-    producto: i.querySelector('.i-producto').value,
-    dias: i.querySelector('.i-dias').value
-  })).filter(i => i.tipo);
-
-  const ausencias = [...document.querySelectorAll('.ausencia')].map(a => ({
-    dias: a.querySelector('.a-dias').value,
-    motivo: a.querySelector('.a-motivo').value
-  })).filter(a => a.dias);
-
-  const motivos = [...document.querySelectorAll('.motivo:checked')].map(m => m.value);
-  const estadoFinal = document.querySelector('input[name="estado_final"]:checked').value;
+  const estadoPlan = document.querySelector('input[name="estado_plan"]:checked').value;
 
   const r = {
-    nombre, ciclo,
-    restricciones: document.getElementById('restricciones').value,
-    propuesta: document.getElementById('propuesta').value,
-    ajuste: document.getElementById('ajuste').value,
-    estado_final: estadoFinal,
-    motivos: motivos.join(', ') || 'N/A',
-    horas: document.getElementById('horas').value,
-    reprocesos: document.getElementById('reprocesos').value,
-    funciono: document.getElementById('funciono').value,
-    cambiare: document.getElementById('cambiare').value,
-    tareas, imprevistos, ausencias
+    responsable, area, periodo, problema,
+    evidencia: document.getElementById('evidencia').value,
+    linea_base: document.getElementById('linea_base').value,
+    meta: document.getElementById('meta').value,
+    recursos: document.getElementById('recursos').value,
+    riesgos: document.getElementById('riesgos').value,
+    fecha_inicio: document.getElementById('fecha_inicio').value,
+    fecha_cierre: document.getElementById('fecha_cierre').value,
+    estado_plan: estadoPlan,
+    responsable_cierre: document.getElementById('responsable_cierre').value,
+    lecciones: document.getElementById('lecciones').value,
+    acciones
   };
 
   const html = `
-    <div class="resumen-item"><span>Profesional</span><span>${r.nombre}</span></div>
-    <div class="resumen-item"><span>Ciclo</span><span>${r.ciclo}</span></div>
-    <div class="resumen-item"><span>Estado del entregable</span><span>${r.estado_final}</span></div>
-    <div class="resumen-item"><span>Motivos (si no terminó)</span><span>${r.motivos}</span></div>
-    <div class="resumen-item"><span>Horas reales</span><span>${r.horas}</span></div>
-    <div class="resumen-item"><span>Reprocesos</span><span>${r.reprocesos}</span></div>
-    <div class="resumen-item"><span>Tareas registradas</span><span>${r.tareas.length}</span></div>
-    <div class="resumen-item"><span>Imprevistos</span><span>${r.imprevistos.length}</span></div>
-    <div class="resumen-item"><span>Ausencias</span><span>${r.ausencias.length}</span></div>
-    <div class="resumen-item"><span>Restricciones</span><span>${r.restricciones || '—'}</span></div>
-    <div class="resumen-item"><span>Propuesta</span><span>${r.propuesta || '—'}</span></div>
-    <div class="resumen-item"><span>Ajuste con gestor</span><span>${r.ajuste || '—'}</span></div>
-    <div class="resumen-item"><span>Funcionó</span><span>${r.funciono || '—'}</span></div>
-    <div class="resumen-item"><span>Cambiaré</span><span>${r.cambiare || '—'}</span></div>
-    <h3 style="font-size:13px;margin:16px 0 6px;color:#0f2537">Detalle de tareas</h3>
-    ${r.tareas.map(t => `<div class="resumen-item"><span>${t.contrato} | ${t.producto} | ${t.entregable}</span><span>${t.estado} (${t.porcentaje}%)</span></div>`).join('') || '<div class="resumen-item"><span>Sin tareas</span><span>—</span></div>'}
-    <h3 style="font-size:13px;margin:16px 0 6px;color:#0f2537">Imprevistos</h3>
-    ${r.imprevistos.map(i => `<div class="resumen-item"><span>${i.tipo} (${i.contrato} | ${i.producto})</span><span>${i.dias} días</span></div>`).join('') || '<div class="resumen-item"><span>Sin imprevistos</span><span>—</span></div>'}
-    <h3 style="font-size:13px;margin:16px 0 6px;color:#0f2537">Ausencias</h3>
-    ${r.ausencias.map(a => `<div class="resumen-item"><span>${a.motivo || 'Sin motivo'}</span><span>${a.dias} días</span></div>`).join('') || '<div class="resumen-item"><span>Sin ausencias</span><span>—</span></div>'}
+    <div class="resumen-item"><span>Responsable / Gestor</span><span>${r.responsable}</span></div>
+    <div class="resumen-item"><span>Área / Proceso</span><span>${r.area}</span></div>
+    <div class="resumen-item"><span>Periodo</span><span>${r.periodo}</span></div>
+    <div class="resumen-item"><span>Problema</span><span>${r.problema}</span></div>
+    <div class="resumen-item"><span>Evidencia</span><span>${r.evidencia || '—'}</span></div>
+    <div class="resumen-item"><span>Línea base</span><span>${r.linea_base || '—'}</span></div>
+    <div class="resumen-item"><span>Meta</span><span>${r.meta || '—'}</span></div>
+    <div class="resumen-item"><span>Recursos</span><span>${r.recursos || '—'}</span></div>
+    <div class="resumen-item"><span>Riesgos / restricciones</span><span>${r.riesgos || '—'}</span></div>
+    <div class="resumen-item"><span>Fecha inicio</span><span>${r.fecha_inicio || '—'}</span></div>
+    <div class="resumen-item"><span>Fecha cierre</span><span>${r.fecha_cierre || '—'}</span></div>
+    <div class="resumen-item"><span>Estado del plan</span><span>${r.estado_plan}</span></div>
+    <div class="resumen-item"><span>Responsable de cierre</span><span>${r.responsable_cierre || '—'}</span></div>
+    <div class="resumen-item"><span>Lecciones / ajuste</span><span>${r.lecciones || '—'}</span></div>
+    <h3 style="font-size:13px;margin:16px 0 6px;color:#0f2537">Acciones</h3>
+    ${r.acciones.map(a => `<div class="resumen-item"><span>${a.accion} (${a.responsable || 'Sin resp.'} · ${a.fecha || 'Sin fecha'} · ${a.indicador || 'Sin indicador'})</span><span>${a.estado}</span></div>`).join('') || '<div class="resumen-item"><span>Sin acciones</span><span>—</span></div>'}
   `;
   document.getElementById('resumen-contenido').innerHTML = html;
   document.getElementById('resumen').classList.remove('oculto');
   document.getElementById('resumen').scrollIntoView({ behavior: 'smooth' });
 }
 
-addTarea();
+addAccion();
 </script>
 </body>
 </html>
