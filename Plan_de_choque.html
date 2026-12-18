@@ -128,7 +128,7 @@
 
     <h2>2. Causas del atraso</h2>
     <table>
-      <thead><tr><th style="width:16%">Origen</th><th>Causa</th><th style="width:30%">Soporte</th><th style="width:36px"></th></tr></thead>
+      <thead><tr><th style="width:26%">Actividad (ID del cronograma)</th><th style="width:13%">Origen</th><th>Causa</th><th style="width:22%">Soporte</th><th style="width:36px"></th></tr></thead>
       <tbody id="causas-body"></tbody>
     </table>
     <button type="button" class="btn-mini no-imprimir" onclick="addCausa()">+ Añadir causa</button>
@@ -213,7 +213,8 @@ function addActividad(){ fila('actividades-body','actividad-row',
    <td><input type="number" class="act-dias" min="0"></td>
    <td><input type="text" class="act-obs"></td>`); }
 function addCausa(){ fila('causas-body','causa-row',
-  `<td><select class="cau-origen"><option>Propia</option><option>Ajena</option><option>Compartida</option></select></td>
+  `<td><input type="text" class="cau-actividad" list="actividades-list" placeholder="Busca la actividad"></td>
+   <td><select class="cau-origen"><option>Propia</option><option>Ajena</option><option>Compartida</option></select></td>
    <td><textarea class="cau-causa" rows="2" placeholder="Causa del atraso"></textarea></td>
    <td><input type="text" class="cau-soporte" placeholder="Oficio, acta, correo..."></td>`); }
 function addAccion(){ fila('acciones-body','accion-row',
@@ -240,7 +241,7 @@ function filas(clase, campos){
 }
 function recogerDatos(){
   const actividades = filas('actividad-row',[['actividad','.act-nombre'],['ruta_critica','.act-critica'],['dias','.act-dias'],['obs','.act-obs']]);
-  const causas = filas('causa-row',[['origen','.cau-origen'],['causa','.cau-causa'],['soporte','.cau-soporte']]);
+  const causas = filas('causa-row',[['actividad','.cau-actividad'],['origen','.cau-origen'],['causa','.cau-causa'],['soporte','.cau-soporte']]);
   const acciones = filas('accion-row',[['actividad','.acc-actividad'],['accion','.acc-accion'],['meta','.acc-meta'],['resp','.acc-resp'],['inicio','.acc-inicio'],['fin','.acc-fin']]);
   const recursos = [...document.querySelectorAll('.recurso-row')].map(tr => ({
     recurso: tr.dataset.recurso,
@@ -280,7 +281,7 @@ function recogerDatos(){
     'Atraso financiero (puntos)': val('fin_atraso'),
     'Observaciones avance financiero': val('fin_obs'),
     'Actividades atrasadas': lista(actividades, a=>`${a.actividad} | Ruta crítica: ${a.ruta_critica} | Días de atraso: ${a.dias} | ${a.obs}`),
-    'Causas del atraso': lista(causas, c=>`[${c.origen}] ${c.causa} | Soporte: ${c.soporte}`),
+    'Causas del atraso': lista(causas, c=>`${c.actividad} | [${c.origen}] ${c.causa} | Soporte: ${c.soporte}`),
     'Acciones de choque': lista(acciones, a=>`${a.actividad}: ${a.accion} | Meta: ${a.meta} | Resp: ${a.resp} | ${a.inicio} a ${a.fin}`),
     'Recursos adicionales': lista(recursos, r=>`${r.recurso}: ${r.desc} | Cantidad: ${r.cantidad} | Fecha requerida: ${r.fecha} | Resp: ${r.resp}`),
     'Cronograma de recuperación': lista(cronograma, s=>`Semana ${s.semana} (${s.fecha}): meta ${s.meta}% | ejecutado ${s.ejecutado}% | diferencia ${s.diferencia}`),
