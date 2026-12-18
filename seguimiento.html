@@ -254,7 +254,7 @@
     }
 
     @media print {
-      @page { margin: 14mm; size: auto; }
+      @page { margin: 12mm; size: letter portrait; }
       body, html {
         background: #ffffff !important;
         color: #000000 !important;
@@ -283,9 +283,14 @@
         page-break-inside: avoid;
       }
       #print-resumen .resumen-proyecto,
-      #print-resumen .resumen-entregable {
+      #print-resumen .resumen-entregable,
+      #print-resumen .resumen-bloque {
         break-inside: avoid;
         page-break-inside: avoid;
+      }
+      #print-resumen h2 {
+        break-after: avoid;
+        page-break-after: avoid;
       }
     }
   </style>
@@ -517,8 +522,17 @@
               </div>
               <div>
                 <label for="cambiare" class="block text-xs font-bold text-cied-ink mb-1.5">Lo que cambiaré en el próximo ciclo</label>
-                <textarea id="cambiare" rows="3" placeholder="Ajustes en estimación, insumos previos o bloqueos a evitar..." class="field-input"></textarea>
+                <textarea id="cambiare" rows="3" placeholder="Ajustes en estimación o bloqueos a evitar..." class="field-input"></textarea>
               </div>
+            </div>
+
+            <div>
+              <label for="compromisos" class="block text-xs font-bold text-cied-ink mb-1.5">Compromisos para el próximo ciclo</label>
+              <textarea id="compromisos" rows="3" placeholder="Entregables, acuerdos o acciones concretas que te comprometes a cumplir en el próximo ciclo..." class="field-input"></textarea>
+            </div>
+
+            <div id="semaforo-cumplimiento" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-cied-ink">
+              Semáforo de cumplimiento: sin tareas cargadas
             </div>
 
             <div>
@@ -896,7 +910,6 @@
               <label class="block text-xs font-bold text-cied-ink mb-1">Categoría de restricción</label>
               <select class="tar-categoria field-input bg-white">
                 <option value="">Sin restricción</option>
-                <option value="Insumos / Información">Insumos / Información</option>
                 <option value="Alcance / Cambios">Alcance / Cambios</option>
                 <option value="Capacidad / Imprevistos">Capacidad / Imprevistos</option>
                 <option value="Dependencia externa">Dependencia externa</option>
@@ -933,7 +946,6 @@
               <div class="motivos-box hidden mt-2.5 p-3 rounded-xl bg-rose-50/70 border border-rose-200">
                 <p class="text-xs font-bold text-rose-800 mb-1.5">Si no se terminó, selecciona el motivo:</p>
                 <div class="space-y-1.5 text-xs text-cied-ink">
-                  <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="motivo-check accent-rose-600" value="Faltó insumo de otra Área" /> Faltó insumo de otra Área</label>
                   <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="motivo-check accent-rose-600" value="Cambió el alcance" /> Cambió el alcance</label>
                   <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="motivo-check accent-rose-600" value="Atendió otro proyecto (imprevisto)" /> Atendió otro proyecto (imprevisto)</label>
                   <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="motivo-check accent-rose-600" value="Subestimación de tiempo / complejidad" /> Subestimación de tiempo / complejidad</label>
@@ -1016,11 +1028,20 @@
             <p class="field-error-msg">Requerido.</p>
           </div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-bold text-cied-ink mb-1">Contrato</label>
             <select class="imp-contrato field-input bg-white mb-1.5" onchange="actualizarProductosImprevisto(this)">${optionsContratos}</select>
             <input type="text" class="imp-contrato-manual field-input text-xs border-dashed" placeholder="O escribe contrato manual" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cied-ink mb-1">Proyecto</label>
+            <select class="imp-proyecto field-input bg-white">
+              <option value="">Selecciona proyecto...</option>
+              <option value="Manta">Manta</option>
+              <option value="Apulo–Tocaima">Apulo–Tocaima</option>
+              <option value="Otro">Otro</option>
+            </select>
           </div>
           <div>
             <label class="block text-xs font-bold text-cied-ink mb-1">Producto</label>
@@ -1223,9 +1244,10 @@
         const descripcion = row.querySelector('.imp-descripcion').value.trim();
         const contrato = row.querySelector('.imp-contrato-manual').value.trim() || row.querySelector('.imp-contrato').value;
         const producto = row.querySelector('.imp-producto-manual').value.trim() || row.querySelector('.imp-producto').value;
+        const proyecto = row.querySelector('.imp-proyecto')?.value || '';
         const dias = parseFloat(row.querySelector('.imp-dias').value) || 0;
         if (tipo || descripcion) {
-          imprevistos.push({ tipo, descripcion, contrato, producto, dias });
+          imprevistos.push({ tipo, descripcion, contrato, proyecto, producto, dias });
         }
       });
 
@@ -1248,7 +1270,8 @@
         imprevistos,
         ausencias,
         funciono: document.getElementById('funciono').value.trim(),
-        cambiare: document.getElementById('cambiare').value.trim()
+        cambiare: document.getElementById('cambiare').value.trim(),
+        compromisos_proximo_ciclo: document.getElementById('compromisos').value.trim()
       };
 
       const totalHorasReales = tareas.reduce((acc, t) => acc + t.horas_reales, 0);
@@ -1267,6 +1290,7 @@
           <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Fecha de seguimiento:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${escaparHtml(formatearFecha(fechaReporte))}</td></tr>
           <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Entregables terminados:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${terminadas} de ${tareas.length}</td></tr>
           <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Avance promedio:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${promedioAvance} %</td></tr>
+          <tr><td style="padding:5px 8px 5px 0;border-bottom:1px solid #ddd"><strong>Semáforo de cumplimiento:</strong></td><td style="padding:5px 0;border-bottom:1px solid #ddd">${promedioAvance >= 90 ? '🟢 Verde' : promedioAvance >= 70 ? '🟡 Ámbar' : '🔴 Rojo'} (${promedioAvance} % de avance promedio)</td></tr>
           <tr><td style="padding:5px 8px 5px 0"><strong>Horas reales totales:</strong></td><td style="padding:5px 0">${totalHorasReales.toFixed(1)} h</td></tr>
         </table>
         <h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px;margin-bottom:12px">Detalle de Tareas (${tareas.length})</h2>
@@ -1288,7 +1312,7 @@
         html += `<h2 style="color:#be123c;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px;margin:14px 0 10px 0">Imprevistos (${imprevistos.length})</h2>`;
         imprevistos.forEach(i => {
           html += `<div class="resumen-entregable" style="margin-bottom:8px;padding:7px;border:1px solid #ddd;font-size:12px">
-            <strong>${escaparHtml(i.tipo)}:</strong> ${escaparHtml(i.descripcion)} (${i.dias} días) — ${escaparHtml(i.contrato || 'Sin contrato')} ${i.producto ? '/ ' + escaparHtml(i.producto) : ''}
+            <strong>${escaparHtml(i.tipo)}:</strong> ${escaparHtml(i.descripcion)} (${i.dias} días) — ${escaparHtml(i.contrato || 'Sin contrato')}${i.proyecto ? ' · ' + escaparHtml(i.proyecto) : ''} ${i.producto ? '/ ' + escaparHtml(i.producto) : ''}
           </div>`;
         });
       }
@@ -1302,11 +1326,12 @@
         });
       }
 
-      if (datosSeguimiento.funciono || datosSeguimiento.cambiare) {
+      if (datosSeguimiento.funciono || datosSeguimiento.cambiare || datosSeguimiento.compromisos_proximo_ciclo) {
         html += `<h2 style="color:#14879a;font-size:14px;border-bottom:1px solid #ccc;padding-bottom:5px;margin:14px 0 10px 0">Retroalimentación</h2>
         <div style="font-size:12px">
           ${datosSeguimiento.funciono ? `<p style="margin:4px 0"><strong>Lo que funcionó:</strong> ${escaparHtml(datosSeguimiento.funciono)}</p>` : ''}
           ${datosSeguimiento.cambiare ? `<p style="margin:4px 0"><strong>Lo que cambiaré:</strong> ${escaparHtml(datosSeguimiento.cambiare)}</p>` : ''}
+          ${datosSeguimiento.compromisos_proximo_ciclo ? `<p style="margin:4px 0"><strong>Compromisos para el próximo ciclo:</strong> ${escaparHtml(datosSeguimiento.compromisos_proximo_ciclo)}</p>` : ''}
         </div>`;
       }
 
@@ -1459,6 +1484,23 @@
         if (promPct >= 80) tanque.classList.add('occ-good-dark');
         else if (promPct >= 40) tanque.classList.add('occ-warn');
         else tanque.classList.add('occ-low');
+      }
+
+      const semaforo = document.getElementById('semaforo-cumplimiento');
+      if (semaforo) {
+        if (cards.length === 0) {
+          semaforo.textContent = 'Semáforo de cumplimiento: sin tareas cargadas';
+          semaforo.className = 'rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-cied-ink';
+        } else if (promPct >= 90) {
+          semaforo.textContent = `🟢 Semáforo de cumplimiento: Verde — ${promPct} % de avance promedio`;
+          semaforo.className = 'rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800';
+        } else if (promPct >= 70) {
+          semaforo.textContent = `🟡 Semáforo de cumplimiento: Ámbar — ${promPct} % de avance promedio`;
+          semaforo.className = 'rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800';
+        } else {
+          semaforo.textContent = `🔴 Semáforo de cumplimiento: Rojo — ${promPct} % de avance promedio`;
+          semaforo.className = 'rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-800';
+        }
       }
 
       if (leyenda) {
