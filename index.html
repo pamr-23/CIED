@@ -338,6 +338,15 @@
         break-inside: avoid;
         page-break-inside: avoid;
       }
+      #resumen-contenido h2 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      #resumen-contenido .resumen-insumo,
+      #resumen-contenido .resumen-bloque {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
     }
   </style>
 </head>
@@ -570,6 +579,26 @@
                 <span id="leyenda-ocupacion">Óptimo (&lt; 80%)</span>
               </div>
               <div id="tanque"><i></i><b></b></div>
+            </div>
+          </section>
+
+
+          <section id="sec-insumos" class="hidden card-elevated saas-card p-6 sm:p-7 space-y-5 border-t-4 border-t-cied-teal">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-xl bg-cied-teal text-white text-sm font-extrabold flex items-center justify-center shadow-sm">4</span>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-cied-ink">Insumos que necesito de otras áreas</h2>
+                  <p class="text-xs text-cied-muted">Solo líderes de área. Al enviar, cada área solicitada recibe un correo con tu solicitud.</p>
+                </div>
+              </div>
+              <button type="button" onclick="addInsumo()" class="inline-flex items-center gap-1.5 text-xs font-bold text-cied-tealDark bg-cyan-50 hover:bg-cyan-100 px-3.5 py-2 rounded-xl border border-cyan-200 transition cursor-pointer">
+                <span>+ Añadir Insumo</span>
+              </button>
+            </div>
+            <div id="insumos-container" class="space-y-4"></div>
+            <div id="insumos-empty" class="bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4 text-center text-xs text-cied-muted">
+              Sin insumos solicitados. Usa «+ Añadir Insumo» si necesitas un archivo o información de otra área.
             </div>
           </section>
 
@@ -1207,6 +1236,53 @@
       window.print();
     }
 
+
+    const AREAS_INSUMO = ['HIDRÁULICA', 'GEOAMBIENTE', 'ESTRUCTURAL', 'PRESUPUESTOS', 'AT - DIBUJO', 'AT - TOPOGRAFÍA', 'AT - GST', 'AT - INGENIERIA BASE', 'VIABILIZACIÓN', 'GESTORA DE PROYECTOS', 'EXTERNO/PROVEEDOR', 'OTRA'];
+    function esLiderArea() {
+      return document.getElementById('rol')?.value === 'Líder de Área / Coordinador';
+    }
+    function toggleInsumos() {
+      const sec = document.getElementById('sec-insumos');
+      if (sec) sec.classList.toggle('hidden', !esLiderArea());
+    }
+    function addInsumo() {
+      const empty = document.getElementById('insumos-empty');
+      if (empty) empty.classList.add('hidden');
+      const div = document.createElement('div');
+      div.className = 'insumo-row anim-enter bg-cyan-50/40 border border-cyan-200 rounded-2xl p-4 relative space-y-3';
+      const opts = AREAS_INSUMO.map(a => `<option>${a}</option>`).join('');
+      div.innerHTML = `
+        <button type="button" onclick="this.closest('.insumo-row').remove(); if(!document.querySelector('.insumo-row')) document.getElementById('insumos-empty')?.classList.remove('hidden');" title="Eliminar insumo" class="absolute top-3 right-3 w-7 h-7 rounded-lg bg-cyan-100 hover:bg-cyan-200 text-cied-tealDark font-bold text-xs flex items-center justify-center transition cursor-pointer">✕</button>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pr-8">
+          <div>
+            <label class="block text-xs font-bold text-cied-ink mb-1">¿Qué necesito? (archivo o información)</label>
+            <input type="text" class="ins-que field-input bg-white" placeholder="Ej. Plano de redes existentes en DWG" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cied-ink mb-1">¿Para cuándo?</label>
+            <input type="date" class="ins-fecha field-input bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cied-ink mb-1">Área que tiene la información</label>
+            <select class="ins-area field-input bg-white"><option value="">Selecciona área...</option>${opts}</select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-cied-ink mb-1">Descripción</label>
+          <textarea class="ins-descripcion field-input bg-white" rows="2" placeholder="Detalle de lo que necesitas, formato, alcance o para qué lo usarás..."></textarea>
+        </div>`;
+      document.getElementById('insumos-container').appendChild(div);
+    }
+    function recogerInsumos() {
+      if (!esLiderArea()) return [];
+      return [...document.querySelectorAll('.insumo-row')].map(row => ({
+        que_necesito: row.querySelector('.ins-que').value.trim(),
+        para_cuando: row.querySelector('.ins-fecha').value,
+        area: row.querySelector('.ins-area').value,
+        descripcion: row.querySelector('.ins-descripcion').value.trim()
+      })).filter(i => i.que_necesito || i.area);
+    }
+
     function abrirResumen(e) {
       e.preventDefault();
       if (!validarFormularioCompleto()) {
@@ -1287,7 +1363,7 @@
         horas_por_dia: horasPorDia,
         horas_planificadas: Number(totalHorasPlan.toFixed(1)),
         porcentaje_ocupacion: pctOcupacion,
-        insumos: []
+        insumos: recogerInsumos()
       };
 
       let html = `
@@ -1324,6 +1400,17 @@
         });
         html += `</div></div>`;
       });
+
+      if (datosPlaneacion.insumos.length > 0) {
+        html += `<h2 style="color:#14879a;font-size:13px;border-bottom:1px solid #ccc;padding-bottom:4px;margin:14px 0 10px 0">Insumos solicitados a otras áreas (${datosPlaneacion.insumos.length})</h2>`;
+        datosPlaneacion.insumos.forEach((ins, i) => {
+          html += `<div class="resumen-insumo" style="margin-bottom:8px;border:1px solid #bbb;border-left:4px solid #14879a;padding:8px;font-size:11.5px">
+            <p style="margin:0"><strong>${i + 1}. ${escaparHtml(ins.que_necesito)}</strong></p>
+            <p style="margin:2px 0 0 0"><strong>Área que lo tiene:</strong> ${escaparHtml(ins.area || '—')} &nbsp;|&nbsp; <strong>Para cuándo:</strong> ${escaparHtml(formatearFecha(ins.para_cuando))}</p>
+            ${ins.descripcion ? `<p style="margin:2px 0 0 0"><strong>Descripción:</strong> ${escaparHtml(ins.descripcion)}</p>` : ''}
+          </div>`;
+        });
+      }
 
       document.getElementById('resumen-contenido').innerHTML = html;
       document.getElementById('modalResumen').classList.remove('hidden');
@@ -1396,6 +1483,7 @@
           if (agua) agua.style.width = pct + '%';
           if (pctEl) pctEl.textContent = pct + ' %';
         }
+        toggleInsumos();
         actualizarResumenSticky();
         actualizarStepper(pct);
       } finally {
