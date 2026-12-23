@@ -253,35 +253,42 @@
       }
     }
 
+    /* Impresión: solo el resumen, sin páginas en blanco.
+       display:none (no visibility) para que el formulario no ocupe altura. */
     @media print {
       @page { margin: 12mm; size: letter portrait; }
-      body, html {
+      html, body {
         background: #ffffff !important;
         color: #000000 !important;
         font-family: Arial, Helvetica, sans-serif !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
       }
-      body * { visibility: hidden !important; }
-      #print-resumen, #print-resumen * {
-        visibility: visible !important;
-        color: #000000 !important;
-        background: #ffffff !important;
-        border-color: #000000 !important;
-        box-shadow: none !important;
-        filter: grayscale(100%) contrast(120%) !important;
-      }
-      #print-resumen {
+      body > * { display: none !important; }
+      body > #print-resumen {
         display: block !important;
         position: static !important;
         padding: 0 !important;
         margin: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
         overflow: visible !important;
         background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11px !important;
+        line-height: 1.35 !important;
       }
-      #print-resumen table {
-        page-break-inside: avoid;
+      #print-resumen * {
+        color: #000000 !important;
+        background: #ffffff !important;
+        border-color: #000000 !important;
+        box-shadow: none !important;
       }
+      #print-resumen table { page-break-inside: avoid; }
       #print-resumen .resumen-proyecto,
       #print-resumen .resumen-entregable,
       #print-resumen .resumen-bloque {
@@ -1180,6 +1187,15 @@
       const partes = soloFecha.split('-');
       return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : soloFecha;
     }
+
+    // El resumen imprimible se regenera al momento de imprimir, nunca un snapshot viejo.
+    window.addEventListener('beforeprint', () => {
+      const resumen = document.getElementById('resumen-contenido');
+      const contenidoImprimible = document.getElementById('print-resumen');
+      if (resumen && contenidoImprimible && resumen.innerHTML.trim()) {
+        contenidoImprimible.innerHTML = resumen.innerHTML;
+      }
+    });
 
     function imprimirResumen() {
       const modal = document.getElementById('modalResumen');
