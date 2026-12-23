@@ -40,7 +40,8 @@
   .oculto{display:none}
   .nota{font-size:12.5px;color:var(--gris);margin-top:6px}
   @media(max-width:640px){.hoja{padding:22px 16px}.encabezado{flex-direction:column}.encabezado img{height:52px}}
-  @media print{body{background:#fff;padding:0}.hoja{box-shadow:none}.no-imprimir{display:none!important}}
+  @page{margin:12mm;size:letter portrait}
+  @media print{html,body{background:#fff;margin:0;padding:0;height:auto;min-height:0}.hoja{box-shadow:none;max-width:100%;padding:0;border-radius:0}.no-imprimir{display:none!important}h2{break-after:avoid}table,.resumen{break-inside:avoid}}
 </style>
 </head>
 <body>
